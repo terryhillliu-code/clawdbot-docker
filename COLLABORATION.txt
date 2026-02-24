@@ -1,0 +1,407 @@
+================================================================================
+  系统协作与分工说明文档
+  最后更新: 2026-02-16
+================================================================================
+
+
+一、系统角色分工
+================================================================================
+
+本系统由五个角色组成，各司其职：
+
+  角色                  做什么                      在哪里运行
+  -----------------------------------------------------------------------
+  ClawdBot              AI 对话助手，调度一切        Docker 容器
+  Antigravity Tools     提供 AI 思考能力 (LLM)       macOS 宿主机应用
+  Skills                具体执行任务的工具集          容器内 Python 脚本
+  Situation Monitor     全球态势可视化仪表板          Docker 容器
+  监控体系              保障系统健康运行              macOS launchd 定时任务
+
+它们的关系用一句话概括：
+
+  你问 ClawdBot -> ClawdBot 找 Antigravity Tools 思考
+                -> ClawdBot 调 Skills 执行具体任务
+                -> Skills 从外部数据源获取信息
+                -> 结果返回给你
+
+
+二、完整协作流程
+================================================================================
+
+2.1 你问一个问题的完整链路
+----------------------------------------------------------------------
+
+  例：你说 "帮我看看今天市场怎么样"
+
+  步骤 1: 你的消息到达 ClawdBot
+    你的浏览器 -> http://127.0.0.1:18789 -> ClawdBot 容器
+
+  步骤 2: ClawdBot 请求 AI 理解你的意图
+    ClawdBot -> http://host.docker.internal:8045/v1 -> Antigravity Tools
+    Antigravity Tools 调用 LLM 模型分析：用户想看市场行情
+    返回结果：应该调用 situation-report skill 的 markets 命令
+
+  步骤 3: ClawdBot 执行 Skill
+    ClawdBot 在容器内执行：
+    python3 /root/workspace/skills/situation-report/sitrep.py markets
+    脚本向外部 API 请求数据：
+      Finnhub -> 苹果、微软、英伟达等股价
+    返回 JSON 数据
+
+  步骤 4: ClawdBot 请求 AI 组织回答
+    ClawdBot 把 JSON 数据发给 Antigravity Tools
+    AI 将数据整理成自然语言回答
+
+  步骤 5: 你看到回答
+    ClawdBot -> 你的浏览器
+    "今天美股表现：苹果 $255.78 (-2.27%)，微软 $401.32 (-0.13%)..."
+
+  完整链路：
+    你 -> ClawdBot -> Antigravity Tools (理解意图)
+                   -> Skill (获取数据)
+                   -> Antigravity Tools (组织回答)
+                   -> 你
+
+
+2.2 你看仪表板的链路
+----------------------------------------------------------------------
+
+  你的浏览器 -> http://127.0.0.1:3000 -> Situation Monitor 容器
+  Situation Monitor -> Finnhub/GDELT/CoinGecko (浏览器直接调 API)
+  数据展示在仪表板上
+
+  注意：仪表板和 ClawdBot 完全独立运行
+  仪表板的数据获取在你的浏览器里完成，不经过 ClawdBot
+
+
+三、各组件职责详解
+================================================================================
+
+3.1 ClawdBot — 调度中心
+----------------------------------------------------------------------
+  职责：
+    - 接收你的消息
+    - 判断需要调用哪个 skill
+    - 执行 skill 并收集结果
+    - 组织回答返回给你
+
+  不做：
+    - 不直接提供 AI 推理（交给 Antigravity Tools）
+    - 不直接获取外部数据（交给 Skills）
+
+  依赖：
+    - Antigravity Tools（没有它就无法理解你的话）
+    - Skills（没有它们就无法执行具体任务）
+
+  端口：127.0.0.1:18789
+
+
+3.2 Antigravity Tools — AI 大脑
+----------------------------------------------------------------------
+  职责：
+    - 提供 LLM（大语言模型）推理能力
+    - 理解用户意图
+    - 生成自然语言回答
+
+  不做：
+    - 不接收用户消息（通过 ClawdBot 中转）
+    - 不执行任何工具或脚本
+
+  依赖：
+    - 需要网络连接（调用远程 LLM API）
+    - 需要有效的 API Key
+
+  端口：*:8045（宿主机进程）
+
+  关键：如果 Antigravity Tools 没运行
+    - ClawdBot 仍然能启动和接收消息
+    - 但无法理解消息，无法生成回答
+    - Skills 仍然可以手动执行
+
+
+3.3 Skills — 工具箱
+----------------------------------------------------------------------
+  职责：
+    - 每个 skill 完成一个具体任务
+    - 通过命令行调用，输入参数，输出 JSON
+
+  当前可用的 skills：
+
+    situation-report  全球态势报告（新闻/市场/加密/经济）
+    web-summary       网页内容抓取和摘要
+    calc-tools        硬件速算工具
+    api-tester        HTTP API 测试
+    devops            运维工具
+    data-analysis     数据分析
+    diagram-gen       图表生成
+    doc-writer        文档生成
+    file-organizer    文件整理
+    full-search       全文搜索
+    knowledge-base    知识库管理
+    project-manager   项目管理
+    project-notes     项目笔记
+    quick-status      快速状态检查
+    scheduler         日程管理
+    skill-hunter      技能发现
+    spec-compare      规格对比
+    chat-archive      聊天存档
+    daily-brief       每日简报
+    notebooklm-prepare  NotebookLM 准备
+    wechat-download   微信下载
+    zsxq-pdf-downloader  知识星球 PDF 下载
+
+  文件位置：
+    宿主机：~/clawdbot-docker/skills/（挂载到容器）
+    容器内：/root/workspace/skills/
+
+  如何添加新 skill：
+    1. 在 ~/clawdbot-docker/skills/ 下创建新目录
+    2. 写一个 SKILL.md（描述功能和命令）
+    3. 写一个 Python 脚本（实现功能）
+    4. ClawdBot 自动识别新 skill
+
+
+3.4 Situation Monitor — 态势仪表板
+----------------------------------------------------------------------
+  职责：
+    - 提供 Web 可视化界面
+    - 实时展示全球新闻、市场、加密货币等数据
+
+  不做：
+    - 不与 ClawdBot 通信
+    - 不提供 API 给其他组件调用
+
+  数据源（浏览器直接调用）：
+    GDELT       全球新闻
+    Finnhub     股票市场（需 API Key，在 .env 中配置）
+    CoinGecko   加密货币
+    Yahoo       商品期货
+
+  端口：127.0.0.1:3000
+
+  关键：即使 ClawdBot 挂了，仪表板仍然可以独立访问
+
+
+3.5 监控体系 — 健康保障
+----------------------------------------------------------------------
+  职责：
+    - 定期检查各组件是否正常
+    - 异常时弹通知提醒你
+    - 记录资源趋势供事后分析
+
+  三个监控任务：
+
+    health-monitor（每分钟）
+      检查项：
+        1. docker inspect clawdbot 是否 running 且 healthy
+        2. curl 127.0.0.1:18789 是否返回 200
+        3. curl 127.0.0.1:8045 是否返回 401
+      异常处理：写日志 + 弹 macOS 通知
+      不会自动重启任何服务
+
+    metrics-sample（每 10 分钟）
+      采集项：
+        1. 容器内文件描述符数量
+        2. 容器内存使用 (VmRSS)
+        3. 容器线程数
+      输出：~/clawdbot-metrics.csv
+      用途：发现内存泄漏或资源耗尽趋势
+
+    disk-watch（每小时）
+      检查项：数据目录是否超过 20GB
+      异常处理：写日志 + 弹 macOS 通知
+
+
+四、组件依赖关系
+================================================================================
+
+  如果某个组件挂了，影响范围：
+
+  Antigravity Tools 挂了：
+    影响：ClawdBot 无法理解问题、无法生成回答
+    不影响：Skills 可手动执行、仪表板正常、监控正常
+    恢复：打开 Antigravity Tools 应用
+
+  ClawdBot 挂了：
+    影响：无法对话
+    不影响：仪表板正常、监控正常
+    恢复：docker restart clawdbot 或 ~/bin/recovery.sh
+
+  Situation Monitor 挂了：
+    影响：仪表板无法访问
+    不影响：ClawdBot 正常、Skills 正常（包括 situation-report）
+    恢复：cd ~/situation-monitor && docker compose up -d
+
+  监控挂了：
+    影响：不会收到告警通知
+    不影响：所有服务正常运行
+    恢复：
+      launchctl load ~/Library/LaunchAgents/com.liufang.clawdbot-health-monitor.plist
+      launchctl load ~/Library/LaunchAgents/com.liufang.clawdbot-metrics-sample.plist
+      launchctl load ~/Library/LaunchAgents/com.liufang.clawdbot-disk-watch.plist
+
+  Docker Desktop 挂了：
+    影响：ClawdBot 和 Situation Monitor 都停
+    不影响：Antigravity Tools（宿主机进程）
+    恢复：打开 Docker Desktop，容器会自动启动
+
+  Mac 重启：
+    自动恢复项：
+      Docker Desktop（登录项）
+      Antigravity Tools（登录项）
+      ClawdBot 容器（restart: unless-stopped）
+      Situation Monitor 容器（restart: unless-stopped）
+      三个监控任务（launchd 自动加载）
+    需要手动：无（全自动）
+
+
+五、数据流向图
+================================================================================
+
+5.1 对话数据流
+----------------------------------------------------------------------
+
+  你                                      外部 API
+  |                                         ^
+  | 提问                                    | 数据请求
+  v                                         |
+  ClawdBot (18789) -----> Skills --------+
+  |     ^                                   
+  |     | 结果                              
+  |     |                                   
+  +---> Antigravity Tools (8045)            
+        |     ^                             
+        |     | LLM 响应                    
+        v     |                             
+        远程 LLM API                        
+
+5.2 仪表板数据流
+----------------------------------------------------------------------
+
+  你的浏览器 (3000) -----> Situation Monitor (Nginx)
+  |                         返回静态页面
+  |
+  | JavaScript 直接请求
+  v
+  GDELT / Finnhub / CoinGecko / Yahoo
+  返回数据到浏览器渲染
+
+5.3 监控数据流
+----------------------------------------------------------------------
+
+  launchd 定时触发
+  |
+  v
+  health-monitor.sh ----> docker inspect / curl
+                          |
+                          | 异常
+                          v
+                          日志文件 + macOS 通知
+
+  metrics-sample.sh ----> docker exec (读 /proc)
+                          |
+                          v
+                          ~/clawdbot-metrics.csv
+
+  disk-watch.sh --------> du -sk (目录大小)
+                          |
+                          | 超阈值
+                          v
+                          日志文件 + macOS 通知
+
+
+六、日常操作分工
+================================================================================
+
+6.1 你需要做的
+----------------------------------------------------------------------
+  日常：
+    - 和 ClawdBot 对话（自动处理一切）
+    - 偶尔看看仪表板 http://127.0.0.1:3000
+    - 收到 macOS 通知时查看日志
+
+  定期（建议每周一次）：
+    - ~/bin/backup-all.sh（一键备份）
+    - tail -10 ~/clawdbot-metrics.csv（看资源趋势）
+
+  异常时：
+    - ~/bin/recovery.sh（一键恢复）
+
+6.2 系统自动做的
+----------------------------------------------------------------------
+  每分钟：检查容器和端口健康
+  每 10 分钟：采集资源指标
+  每小时：检查磁盘使用
+  Mac 重启后：自动启动所有服务
+  容器崩溃后：自动重启（unless-stopped）
+  异常时：弹 macOS 通知
+
+
+七、添加新能力
+================================================================================
+
+7.1 添加新 Skill 给 ClawdBot
+----------------------------------------------------------------------
+  1. 创建目录
+     mkdir ~/clawdbot-docker/skills/my-new-skill
+
+  2. 写 SKILL.md（告诉 ClawdBot 何时使用、怎么调用）
+     格式参考 ~/clawdbot-docker/skills/situation-report/SKILL.md
+
+  3. 写 Python 脚本（实现功能）
+     输入：命令行参数
+     输出：JSON 到 stdout
+
+  4. 完成。ClawdBot 会自动识别新 skill。
+
+7.2 添加新数据源给 situation-report
+----------------------------------------------------------------------
+  编辑容器内脚本：
+    docker exec -it clawdbot vi /root/workspace/skills/situation-report/sitrep.py
+
+  或在宿主机编辑（挂载卷）：
+    vi ~/clawdbot-docker/skills/situation-report/sitrep.py
+
+  添加新的 fetch 函数，参考已有的 fetch_news / fetch_crypto 格式。
+
+7.3 添加新 Web 面板给 Situation Monitor
+----------------------------------------------------------------------
+  编辑 ~/situation-monitor/src/ 下的 Svelte 组件
+  重建：cd ~/situation-monitor && docker compose up -d --build
+
+
+八、关键文件速查
+================================================================================
+
+  配置：
+    ~/clawdbot-docker/docker-compose.yml     ClawdBot 容器配置
+    ~/clawdbot-docker/.env                   ClawdBot 环境变量
+    ~/situation-monitor/docker-compose.yml   仪表板容器配置
+    ~/situation-monitor/.env                 Finnhub API Key
+
+  文档：
+    ~/clawdbot-docker/SYSTEM-OVERVIEW.txt    系统全景
+    ~/clawdbot-docker/COLLABORATION.txt      本文档（协作分工）
+    ~/clawdbot-docker/RUNBOOK.txt            运维手册
+
+  脚本：
+    ~/bin/recovery.sh                        一键恢复
+    ~/bin/backup-all.sh                      一键备份
+    ~/bin/clawdbot-health-monitor.sh         健康探测
+    ~/bin/clawdbot-metrics-sample.sh         资源采样
+    ~/bin/clawdbot-disk-watch.sh             磁盘监控
+
+  日志：
+    ~/clawdbot-health-monitor.log            健康告警（正常时为空）
+    ~/clawdbot-metrics.csv                   资源趋势数据
+    ~/clawdbot-disk-watch.log                磁盘告警（正常时为空）
+
+  备份：
+    ~/clawdbot-docker/backups/               备份目录
+    ~/situation-monitor/situation-monitor-image.tar.gz  仪表板镜像备份
+
+  端口：
+    127.0.0.1:18789   ClawdBot（对话）
+    127.0.0.1:3000    Situation Monitor（仪表板）
+    *:8045            Antigravity Tools（LLM 网关）
+

@@ -1,0 +1,93 @@
+# Cloudflare Tunnel 配置 - OpenClaw 双向通道
+# 用于将容器 18789 端口安全暴露给外部，接收钉钉/企微 Webhook
+
+# ============ 基础配置 ============
+tunnel: openclaw-gateway
+credentials-file: /etc/cloudflared/credentials.json
+
+# 日志配置
+logging:
+  level: info
+  output: /var/log/cloudflared/openclaw-gateway.log
+
+# ============ 入口配置 ============
+ingress:
+  # 企微 Bot 接收端 - 路径路由
+  - hostname: openclaw.your-domain.com
+    path: /wecom/*
+    service: http://openclaw:18789
+    originRequest:
+      connectTimeout: 10s
+      timeout: 30s
+
+  # 钉钉 Bot 接收端 - 路径路由
+  - hostname: openclaw.your-domain.com
+    path: /dingtalk/*
+    service: http://openclaw:18789
+    originRequest:
+      connectTimeout: 10s
+      timeout: 30s
+
+  # OpenClaw Control UI - 可选
+  - hostname: openclaw.your-domain.com
+    path: /control/*
+    service: http://openclaw:18789
+
+  # 默认规则 - 拒绝未匹配的请求
+  - service: http_status:404
+
+# ============ 访问控制 (Zero Trust) ============
+# 可选：添加访问策略增强安全性
+access:
+  # 仅允许特定 IP 段访问 webhook 端点
+  - hostname: openclaw.your-domain.com
+    path: /wecom/*
+    policies:
+      - ip: 企业微信服务器 IP 段
+        action: allow
+      - action: deny
+
+  # 钉钉服务器 IP 段（参考官方文档）
+  - hostname: openclaw.your-domain.com
+    path: /dingtalk/*
+    policies:
+      - ip: 钉钉服务器 IP
+        action: allow
+      - action: deny
+
+# ============ 隧道参数 ============
+tunnel-params:
+  # 自动重连
+  reconnect: true
+  
+  # 心跳间隔
+  heartbeat-interval: 30s
+  
+  # 连接池大小
+  connection-pool-size: 5
+
+# ============ 安全配置 ============
+originRequest:
+  # TLS 配置
+  tls:
+    # 最小 TLS 版本
+    min-version: "1.2"
+    
+  # 请求头
+  httpHeaders:
+    X-Frame-Options: "DENY"
+    X-Content-Type-Options: "nosniff"
+    X-XSS-Protection: "1; mode=block"
+    
+  # 禁用上传（仅接收 webhook POST）
+  disableChunkedEncoding: false
+
+# ============ 监控配置 ============
+metrics: 0.0.0.0:2000
+
+# ============ 多容器支持（可选扩展） ============
+# 如果未来需要多个服务，可以添加：
+# - hostname: api.your-domain.com
+#   service: http://api-service:3000
+# - hostname: webhook.your-domain.com
+#   service: http://webhook-service:8080

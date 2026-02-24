@@ -1,0 +1,69 @@
+# RAG 知识库 Docker Compose 配置示例
+# 用于确保宿主机目录正确挂载到容器
+
+version: '3.8'
+
+services:
+  openclaw-rag:
+    image: openclaw:latest
+    container_name: openclaw
+    
+    # 关键：挂载知识库目录
+    volumes:
+      # 宿主机知识库目录 -> 容器内路径
+      - ${HOME}/KnowledgeBase:/root/KnowledgeBase
+      
+      # RAG 数据库持久化
+      - ./rag-kb:/root/downloads/rag-kb
+      
+      # 其他必要挂载
+      - ./workspace:/root/workspace
+      - ./downloads:/root/downloads
+    
+    # 环境变量
+    environment:
+      # 离线模式
+      - SENTENCE_TRANSFORMERS_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+      - HF_HOME=/root/downloads/huggingface
+      
+      # 可选：GPU 加速
+      # - CUDA_VISIBLE_DEVICES=0
+    
+    # 端口
+    ports:
+      - "8045:8045"
+    
+    # 资源限制（可选）
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    
+    # 重启策略
+    restart: unless-stopped
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "python3", "/root/workspace/skills/knowledge-base/rag.py", "test"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 30s
+
+# 可选：独立的 RAG 服务
+# rag-service:
+#   build:
+#     context: .
+#     dockerfile: Dockerfile.rag
+#   container_name: rag-service
+#   volumes:
+#     - ${HOME}/KnowledgeBase:/app/knowledge
+#     - ./rag-data:/app/data
+#   ports:
+#     - "8080:8080"
+#   environment:
+#     - MODEL_NAME=paraphrase-multilingual-MiniLM-L12-v2
+#   restart: unless-stopped

@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""系统巡检"""
+import subprocess
+import datetime
+
+def check_docker():
+    try:
+        result = subprocess.run(
+            ["docker", "ps", "--format", "{{.Names}}: {{.Status}}"],
+            capture_output=True, text=True
+        )
+        return result.stdout.strip()
+    except:
+        return "Docker 检查失败"
+
+def check_disk():
+    try:
+        result = subprocess.run(
+            ["du", "-sh", "/root/.openclaw", "/root/workspace"],
+            capture_output=True, text=True
+        )
+        return result.stdout.strip()
+    except:
+        return "磁盘检查失败"
+
+def send_dingtalk(title, content):
+    subprocess.run(
+        ["python3", "/root/workspace/skills/dingtalk-push/dingtalk.py", "markdown", title, content],
+        capture_output=True, text=True
+    )
+
+if __name__ == "__main__":
+    date = datetime.date.today().strftime("%Y-%m-%d")
+    
+    docker_status = check_docker()
+    disk_status = check_disk()
+    
+    content = f"""## 🔧 系统巡检报告 ({date})
+
+### 容器状态
+{docker_status}
+
+
+
+### 磁盘用量
+{disk_status}
+
+
+✅ 巡检完成"""
+    
+    send_dingtalk("🔧 系统巡检", content)
+    print("系统巡检已推送")

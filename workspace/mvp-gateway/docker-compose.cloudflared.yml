@@ -1,0 +1,104 @@
+# Cloudflare Tunnel Docker Compose 配置
+# 用于部署 cloudflared 容器，建立安全隧道
+
+version: '3.8'
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: openclaw-cloudflared
+    
+    # 重启策略
+    restart: unless-stopped
+    
+    # 命令：运行隧道
+    command: tunnel run
+    
+    # 环境变量
+    environment:
+      # Tunnel 凭证（从 cloudflared login 获取）
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+      
+      # 可选：指定配置文件
+      - TUNNEL_CONFIG_FILE=/etc/cloudflared/config.yml
+    
+    # 挂载配置文件
+    volumes:
+      # 配置文件
+      - ./cloudflared-config.yml:/etc/cloudflared/config.yml:ro
+      
+      # 凭证文件（首次登录后生成）
+      - ./credentials.json:/etc/cloudflared/credentials.json:ro
+      
+      # 日志目录
+      - ./logs:/var/log/cloudflared
+    
+    # 网络配置
+    networks:
+      - openclaw-network
+    
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "cloudflared", "version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ============ 网络配置 ============
+networks:
+  openclaw-network:
+    name: openclaw-network
+    driver: bridge
+    # 如果 OpenClaw 使用外部网络，改为：
+    # external: true
+
+# ============ 使用说明 ============
+# 
+# 1. 安装 cloudflared CLI（本地）
+#    brew install cloudflared  # macOS
+#    # 或 https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/
+#
+# 2. 登录 Cloudflare Zero Trust
+#    cloudflared tunnel login
+#
+# 3. 创建隧道
+#    cloudflared tunnel create openclaw-gateway
+#
+# 4. 复制凭证文件到项目目录
+#    cp ~/.cloudflared/openclaw-gateway.json ./credentials.json
+#
+# 5. 设置环境变量
+#    export CLOUDFLARE_TUNNEL_TOKEN=$(grep -o '"tunnel_secret":"[^"]*"' credentials.json | cut -d'"' -f4)
+#
+# 6. 启动隧道
+#    docker-compose -f docker-compose.cloudflared.yml up -d
+#
+# 7. 配置 DNS 路由
+#    cloudflared tunnel route dns openclaw-gateway openclaw.your-domain.com
+#
+# 8. 验证状态
+#    docker logs openclaw-cloudflared -f
+#
+# ============ 安全建议 ============
+#
+# 1. 使用 Cloudflare Zero Trust 访问策略限制来源 IP
+# 2. 定期轮换 Tunnel Token
+# 3. 启用 Cloudflare WAF 规则
+# 4. 监控异常访问日志
+# 5. 使用 HTTPS 强制加密

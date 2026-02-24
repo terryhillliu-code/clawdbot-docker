@@ -1,0 +1,65 @@
+{
+  "c6f36190372b265e3cedceb2876c8895f916667fb20cdb3a15069e1704b000be": {
+    "deviceId": "c6f36190372b265e3cedceb2876c8895f916667fb20cdb3a15069e1704b000be",
+    "publicKey": "Z50fuJmomFJLu_QBL-qZwlbes8bAW3XYjjpyJJr93vA",
+    "platform": "linux",
+    "clientId": "cli",
+    "clientMode": "cli",
+    "role": "operator",
+    "roles": [
+      "operator"
+    ],
+    "scopes": [
+      "operator.admin",
+      "operator.approvals",
+      "operator.pairing"
+    ],
+    "tokens": {
+      "operator": {
+        "token": "14a301f8606943398ec28597248c7c17",
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "createdAtMs": 1770717772687,
+        "lastUsedAtMs": 1770717822194
+      }
+    },
+    "createdAtMs": 1770717772687,
+    "approvedAtMs": 1770717772687
+  },
+  "1ed6cc632e5f09acc5f6b9e46b3270737d48d202e12a29f6f77c1520db7d21ee": {
+    "deviceId": "1ed6cc632e5f09acc5f6b9e46b3270737d48d202e12a29f6f77c1520db7d21ee",
+    "publicKey": "Euf4UVbXPA0V8Htgtvr4bfbQYRkAntLoiifRCS3GFWY",
+    "platform": "MacIntel",
+    "clientId": "openclaw-control-ui",
+    "clientMode": "webchat",
+    "role": "operator",
+    "roles": [
+      "operator"
+    ],
+    "scopes": [
+      "operator.admin",
+      "operator.approvals",
+      "operator.pairing"
+    ],
+    "remoteIp": "172.18.0.1",
+    "tokens": {
+      "operator": {
+        "token": "0ec66a1937324f70b33144261182bb1f",
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "createdAtMs": 1770717822215,
+        "lastUsedAtMs": 1770737997311
+      }
+    },
+    "createdAtMs": 1770717822215,
+    "approvedAtMs": 1770717822215
+  }
+}

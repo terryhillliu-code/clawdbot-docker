@@ -1,0 +1,38 @@
+{
+  "browser": {
+    "executablePath": "/root/.cache/ms-playwright/chromium-1208/chrome-linux/chrome",
+    "headless": true
+  },
+  "agents": {
+    "defaults": {
+      "maxConcurrent": 4,
+      "subagents": {
+        "maxConcurrent": 8
+      },
+      "model": {
+        "primary": "openai/gpt-4o"
+      }
+    },
+    "list": [
+      {
+        "id": "main",
+        "name": "main",
+        "workspace": "/root/clawd",
+        "agentDir": "/root/.clawdbot/agents/main/agent"
+      }
+    ]
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto"
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "token": "aoK2fs4tmv7c-cLj0_wiBLwwcHUaF1mV9BOWUWw7uD4"
+    }
+  },
+  "messages": {
+    "ackReactionScope": "group-mentions"
+  }
+}

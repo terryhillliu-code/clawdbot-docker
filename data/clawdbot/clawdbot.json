@@ -1,0 +1,31 @@
+{
+  "browser": {
+    "executablePath": "/root/.cache/ms-playwright/chromium-1208/chrome-linux/chrome",
+    "headless": true
+  },
+  "agents": {
+    "defaults": {
+      "maxConcurrent": 4,
+      "subagents": {"maxConcurrent": 8},
+      "model": {"primary": "openai/claude-sonnet-4-5"},
+      "sandbox": {"mode": "off"}
+    },
+    "list": [
+      {
+        "id": "main",
+        "name": "main",
+        "workspace": "/root/workspace",
+        "agentDir": "/root/.clawdbot/agents/main/agent"
+      }
+    ]
+  },
+  "tools": {
+    "exec": {"host": "gateway", "security": "full"}
+  },
+  "commands": {"native": "auto", "nativeSkills": "auto"},
+  "gateway": {
+    "mode": "local",
+    "auth": {"token": "aoK2fs4tmv7c-cLj0_wiBLwwcHUaF1mV9BOWUWw7uD4"}
+  },
+  "messages": {"ackReactionScope": "group-mentions"}
+}

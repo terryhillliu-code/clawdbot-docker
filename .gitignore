@@ -1,0 +1,12 @@
+.env
+data/openclaw/agents/*/sessions/
+backups/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+.model-cache/
+config.bak.*/
+*.bak
+*.broken
+*.pre-rag

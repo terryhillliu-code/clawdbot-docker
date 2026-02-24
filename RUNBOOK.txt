@@ -1,0 +1,91 @@
+OpenClaw / clawdbot 本机运行手册（Runbook）
+==================================
+
+组件与端口
+---------
+- clawdbot (Docker):        http://127.0.0.1:18789/
+- Antigravity Tools (host): http://127.0.0.1:8045/   (预期 HTTP 401)
+
+监控与日志
+---------
+- 健康探测告警:   ~/clawdbot-health-monitor.log
+- 资源趋势采样:   ~/clawdbot-metrics.csv
+- 磁盘阈值告警:   ~/clawdbot-disk-watch.log
+
+launchd 输出(通常为空):
+- /tmp/clawdbot-health-monitor.out  /tmp/clawdbot-health-monitor.err
+- /tmp/clawdbot-metrics-sample.out  /tmp/clawdbot-metrics-sample.err
+- /tmp/clawdbot-disk-watch.out      /tmp/clawdbot-disk-watch.err
+
+日常检查（只读、无副作用）
+------------------------
+  docker ps
+  docker inspect --format "status={{.State.Status}} health={{.State.Health.Status}}" clawdbot
+
+  curl -I http://127.0.0.1:18789/ | head
+  curl -I http://127.0.0.1:8045/  | head
+
+  tail -n 50 ~/clawdbot-health-monitor.log
+  tail -n 20 ~/clawdbot-metrics.csv
+  tail -n 50 ~/clawdbot-disk-watch.log
+
+异常处理
+-------
+A) 健康探测(health-monitor)有告警
+  1. 先看告警内容
+     tail -n 50 ~/clawdbot-health-monitor.log
+
+  2. 若 docker status!=running 或 health!=healthy
+     docker logs --since 30m clawdbot | tail -n 200
+     docker inspect clawdbot --format "status={{.State.Status}} health={{json .State.Health}}"
+
+  3. 若 clawdbot_http!=200
+     docker port clawdbot
+     curl -I http://127.0.0.1:18789/ | head
+
+  4. 若 tools_http!=401
+     lsof -nP -iTCP:8045 -sTCP:LISTEN
+     curl -I http://127.0.0.1:8045/ | head
+
+B) 磁盘阈值告警(disk-watch)
+  tail -n 50 ~/clawdbot-disk-watch.log
+  du -sh "/Users/liufang/Documents/video out" "/Users/liufang/Documents/clawdbot download"
+  df -h
+
+C) 资源趋势异常(内存/FD/Threads 持续上涨)
+  tail -n 50 ~/clawdbot-metrics.csv
+
+================================================================================
+situation-monitor 集成 (由 Claude 于 2026-02-16 完成)
+================================================================================
+
+组件:
+  Web 仪表板:  http://127.0.0.1:3000   容器: situation-monitor
+  ClawdBot skill: situation-report      位置: /root/workspace/skills/situation-report/
+
+数据源:
+  GDELT     - 全球新闻 (免费)
+  CoinGecko - 加密货币 (免费)
+  Yahoo     - VIX/商品/指数 (免费)
+  Finnhub   - 股票市场 (需API Key, 已配置)
+
+日常使用:
+  浏览器访问: http://127.0.0.1:3000
+  ClawdBot对话: "给我一份态势报告" / "加密货币行情" / "市场怎么样"
+
+检查命令:
+  docker ps | grep situation-monitor
+  curl -s http://127.0.0.1:3000/ | head -3
+  docker exec clawdbot python3 /root/workspace/skills/situation-report/sitrep.py crypto
+
+重启 situation-monitor:
+  cd ~/situation-monitor && docker compose restart
+
+skill 测试:
+  docker exec clawdbot python3 /root/workspace/skills/situation-report/sitrep.py full
+
+文件位置:
+  Web项目: ~/situation-monitor/
+  Skill: 容器内 /root/workspace/skills/situation-report/
+  Finnhub Key: ~/situation-monitor/.env 和 skill 脚本内
+

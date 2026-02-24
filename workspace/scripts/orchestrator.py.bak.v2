@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+"""
+多 Agent 工作流编排器
+知微(调度) → 探微(采集分析) → 通微(格式推送)
+
+v3.0 - 钉钉推送改为宿主机直推，不依赖容器网络
+"""
+import subprocess
+import json
+import datetime
+import sys
+import os
+import time
+import hashlib
+import hmac
+import base64
+import urllib.request
+import urllib.parse
+
+# ========== 配置 ==========
+CONTAINER = "clawdbot"
+LOG_FILE = os.path.expanduser("~/logs/orchestrator.log")
+
+# 从 tanwei-bot 的 .env 读取钉钉配置
+def _load_env():
+    env_file = os.path.expanduser("~/tanwei-bot/.env")
+    env = {}
+    if os.path.exists(env_file):
+        with open(env_file) as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    k, v = line.split('=', 1)
+                    env[k.strip()] = v.strip()
+    return env
+
+_ENV = _load_env()
+DINGTALK_WEBHOOK = _ENV.get("DINGTALK_WEBHOOK", "")
+DINGTALK_SECRET = _ENV.get("DINGTALK_SECRET", "")
+
+AGENTS = {
+    "zhiwei":  {"id": "main",         "role": "项目经理"},
+    "tanwei":  {"id": "researcher",   "role": "情报分析师"},
+    "zhuwei":  {"id": "developer",    "role": "全栈工程师"},
+    "tongwei": {"id": "operator",     "role": "客户运营"},
+}
+
+CLIENTS = {
+    "default": {
+        "name": "默认频道",
+        "keywords": ["AI", "科技", "市场"],
+        "push_dingtalk": True,
+    }
+}
+
+# ========== 工具函数 ==========
+def log(msg):
+    ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{ts}] {msg}"
+    print(line, flush=True)
+    os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+    with open(LOG_FILE, "a") as f:
+        f.write(line + "\n")
+
+def call_agent(agent_key, message, timeout=180):
+    cfg = AGENTS[agent_key]
+    session_id = f"orch-{agent_key}-{int(time.time())}"
+    cmd = [
+        "docker", "exec", CONTAINER,
+        "openclaw", "agent",
+        "--agent", cfg["id"],
+        "--local",
+        "--session-id", session_id,
+        "--message", message,
+    ]
+    log(f"→ 调用 {agent_key}({cfg['role']})")
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout
+        )
+        output = result.stdout.strip()
+        if result.returncode != 0:
+            log(f"✗ {agent_key} 失败: {result.stderr[:200]}")
+            return None
+        log(f"✓ {agent_key} 完成 ({len(output)} 字符)")
+        return output
+    except subprocess.TimeoutExpired:
+        log(f"✗ {agent_key} 超时 ({timeout}s)")
+        return None
+    except Exception as e:
+        log(f"✗ {agent_key} 异常: {e}")
+        return None
+
+def call_script(script_path, args="", timeout=60):
+    cmd = f"docker exec {CONTAINER} python3 {script_path} {args}"
+    try:
+        result = subprocess.run(
+            cmd, shell=True, capture_output=True, text=True, timeout=timeout
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()
+        log(f"脚本失败: {script_path} → {result.stderr[:100]}")
+        return None
+    except subprocess.TimeoutExpired:
+        log(f"脚本超时: {script_path}")
+        return None
+
+def send_dingtalk(title, content):
+    """宿主机直接推送钉钉（不经过容器）"""
+    if not DINGTALK_WEBHOOK:
+        log("✗ 钉钉 webhook 未配置")
+        return False
+
+    try:
+        # 计算签名
+        url = DINGTALK_WEBHOOK
+        if DINGTALK_SECRET:
+            timestamp = str(int(time.time() * 1000))
+            string_to_sign = f"{timestamp}\n{DINGTALK_SECRET}"
+            hmac_code = hmac.new(
+                DINGTALK_SECRET.encode("utf-8"),
+                string_to_sign.encode("utf-8"),
+                digestmod=hashlib.sha256
+            ).digest()
+            sign = urllib.parse.quote_plus(base64.b64encode(hmac_code))
+            url = f"{url}&timestamp={timestamp}&sign={sign}"
+
+        # 构建消息
+        payload = json.dumps({
+            "msgtype": "markdown",
+            "markdown": {
+                "title": title,
+                "text": f"## {title}\n\n{content}"
+            }
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            result = json.loads(resp.read().decode())
+
+        if result.get("errcode", 0) == 0:
+            log(f"✓ 钉钉推送成功: {title}")
+            return True
+        else:
+            log(f"✗ 钉钉返回错误: {result}")
+            return False
+
+    except Exception as e:
+        log(f"✗ 钉钉推送异常: {e}")
+        return False
+
+# ========== 工作流 ==========
+def workflow_news_intel():
+    """新闻情报工作流"""
+    log("=== 启动新闻情报工作流 ===")
+
+    raw_news = call_script(
+        "/root/workspace/skills/situation-report/sitrep.py", "news"
+    )
+    if not raw_news:
+        log("原始新闻采集失败，降级为直接推送")
+        return workflow_news_fallback()
+
+    analysis = call_agent("zhiwei", f"""
+分析以下新闻，输出一份深度情报简报。
+
+核心要求：
+1. 精选 8-10 条最重要、最有影响力的新闻
+2. 按领域分类呈现
+3. 每条新闻必须包含原文链接（格式：[标题](URL)）
+4. 链接从原始数据中提取，不要编造
+5. 每条新闻要有 2-3 句摘要 + 影响分析
+
+输出格式（严格遵守）：
+
+## 🔥 今日重点新闻
+
+### 🖥️ 科技 / AI
+
+1. [新闻标题](https://原文链接)
+   - 来源：xxx
+   - 摘要：2-3 句话概述事件核心内容
+   - 🎯 影响：这条新闻为什么重要
+
+### 💰 财经 / 市场
+
+（同上格式）
+
+### 🏛️ 政策 / 社会
+
+（同上格式）
+
+### 🌐 其他值得关注
+
+（同上格式）
+
+（没有该领域新闻时跳过，共 8-10 条）
+
+## 📊 趋势深度分析
+
+### 趋势一：[名称]
+背景与驱动因素（2-3句话）。
+
+### 趋势二：[名称]
+深入分析（2-3句话）。
+
+### 趋势三：[名称]
+深入分析（2-3句话）。
+
+## 💡 综合研判
+
+整体判断（3-5句话）。
+
+注意：链接用 [文字](URL) 格式，禁止表格，使用中文。
+
+---原始数据---
+{raw_news[:4000]}
+""", timeout=300)
+
+    if not analysis or len(analysis) < 100:
+        log(f"知微分析不足（{len(analysis) if analysis else 0}字符），降级推送")
+        return workflow_news_fallback()
+
+    today = datetime.datetime.now().strftime("%m月%d日")
+    title = f"📰 {today} 全球要闻简报"
+    footer = f"\n\n---\n*由 AI 情报团队自动生成 · {datetime.datetime.now().strftime('%H:%M')}*"
+
+    return send_dingtalk(title, analysis + footer)
+
+
+def workflow_news_fallback():
+    """降级工作流"""
+    log("执行降级工作流")
+    try:
+        result = subprocess.run(
+            ["python3",
+             os.path.expanduser("~/clawdbot-docker/workspace/scripts/news_push.py")],
+            capture_output=True, text=True, timeout=60
+        )
+        if result.returncode == 0:
+            log("✓ 降级推送成功")
+            return True
+    except Exception as e:
+        log(f"✗ 降级推送失败: {e}")
+    return False
+
+
+def workflow_daily_report():
+    """每日早报工作流"""
+    log("=== 启动每日早报工作流 ===")
+
+    arxiv_data = call_script(
+        "/root/workspace/skills/arxiv-tracker/arxiv.py",
+        "daily --categories 'cs.AI,cs.LG' --min-score 2 --limit 5",
+        timeout=60
+    )
+    news_data = call_script(
+        "/root/workspace/skills/situation-report/sitrep.py", "news"
+    )
+
+    raw_content = ""
+    if arxiv_data:
+        raw_content += f"【今日论文】\n{arxiv_data[:2000]}\n\n"
+    if news_data:
+        raw_content += f"【今日新闻】\n{news_data[:2000]}\n\n"
+
+    if not raw_content:
+        log("采集失败，跳过早报")
+        return False
+
+    report = call_agent("zhiwei", f"""
+基于以下内容生成一份有深度的每日情报早报。
+
+核心要求：
+1. 精选 5-8 条最重要新闻，按领域分类
+2. 每条必须包含原文链接（格式：[标题](URL)）
+3. 链接从原始数据中提取
+
+输出格式（严格遵守）：
+
+## ☀️ 早安简报
+
+一段 30 字以内的今日概览。
+
+## 📰 新闻精选
+
+### 🖥️ 科技 / AI
+
+1. [新闻标题](https://原文链接)
+   - 来源：xxx
+   - 摘要：2-3 句话概述
+   - 💡 启示：需要关注的点
+
+### 💰 财经 / 市场
+
+（同上格式）
+
+### 🏛️ 政策 / 社会
+
+（同上格式）
+
+（没有该领域新闻时跳过，共 5-8 条）
+
+## 🔍 今日深度洞察
+
+### 洞察一：[主题]
+3-4 句话的深入分析。
+
+### 洞察二：[主题]
+3-4 句话的深入分析。
+
+## 👀 今日值得关注
+
+- 📌 [方向一]：一句话
+- 📌 [方向二]：一句话
+- 📌 [方向三]：一句话
+
+注意：链接用 [文字](URL) 格式，禁止表格，使用中文。
+
+---内容---
+{raw_content}
+""", timeout=200)
+
+    if not report or len(report) < 100:
+        log(f"知微生成不足（{len(report) if report else 0}字符），跳过早报")
+        return False
+
+    today = datetime.datetime.now().strftime("%m月%d日")
+    title = f"🌅 {today} AI 早报"
+    footer = f"\n\n---\n*由 AI 情报团队自动生成 · {datetime.datetime.now().strftime('%H:%M')}*"
+
+    return send_dingtalk(title, report + footer)
+
+
+def workflow_market(session="am"):
+    """市场行情工作流"""
+    log(f"=== 启动市场行情工作流 ({session}) ===")
+
+    label = "开盘" if session == "am" else "收盘"
+
+    market_data = call_script(
+        "/root/workspace/skills/situation-report/sitrep.py", "markets"
+    )
+    if not market_data:
+        log("市场数据采集失败")
+        return False
+
+    analysis = call_agent("zhiwei", f"""
+请对以下市场数据生成{label}播报。
+
+要求：
+1. 主要指数涨跌一览（用列表格式）
+2. 行情综合判断（2-3 句话）
+3. 需要关注的异动和原因分析
+4. 如有相关新闻链接，用 [标题](URL) 格式附上
+5. 控制在 500 字内
+6. 使用 Markdown 列表格式，禁止表格
+
+输出格式：
+
+## 📊 主要指数
+
+- 📈 上证指数：xxxx（+x.xx%）
+- 📉 深证成指：xxxx（-x.xx%）
+（列出所有可用指数）
+
+## 🔍 行情研判
+
+2-3 句话的综合分析。
+
+## ⚡ 异动关注
+
+- 异动一：描述 + 可能原因
+- 异动二：描述 + 可能原因
+
+## 📌 后市关注
+
+- 关注点一
+- 关注点二
+
+---数据---
+{market_data[:2000]}
+""", timeout=120)
+
+    if not analysis or len(analysis) < 50:
+        log("分析失败，跳过市场播报")
+        return False
+
+    today = datetime.datetime.now().strftime("%m月%d日")
+    emoji = "🔔" if session == "am" else "🔕"
+    title = f"{emoji} {today} 美股{label}播报"
+    footer = f"\n\n---\n*AI 自动生成 · {datetime.datetime.now().strftime('%H:%M')}*"
+
+    return send_dingtalk(title, analysis + footer)
+
+
+def workflow_crypto():
+    """加密货币工作流"""
+    log("=== 启动加密货币工作流 ===")
+
+    crypto_data = call_script(
+        "/root/workspace/skills/situation-report/sitrep.py", "crypto"
+    )
+    if not crypto_data:
+        log("加密数据采集失败")
+        return False
+
+    today = datetime.datetime.now().strftime("%m月%d日 %H:%M")
+    title = f"₿ {today} 加密市场速报"
+    footer = f"\n\n---\n*AI 自动生成*"
+
+    return send_dingtalk(title, crypto_data + footer)
+
+
+def workflow_system_check():
+    """系统巡检工作流（宿主机直接检查）"""
+    log("=== 启动系统巡检工作流 ===")
+
+    checks = []
+
+    # 容器状态
+    result = subprocess.run(
+        ["docker", "ps", "--format", "{{.Names}}: {{.Status}}"],
+        capture_output=True, text=True, timeout=10
+    )
+    if result.returncode == 0:
+        checks.append("## 🐳 容器状态\n")
+        for line in result.stdout.strip().split('\n'):
+            status = "✅" if "Up" in line else "❌"
+            checks.append(f"- {status} {line}")
+    checks.append("")
+
+    # 磁盘
+    result = subprocess.run(
+        ["df", "-h", "/"],
+        capture_output=True, text=True, timeout=10
+    )
+    if result.returncode == 0:
+        lines = result.stdout.strip().split('\n')
+        if len(lines) > 1:
+            checks.append("## 💾 磁盘使用\n")
+            checks.append(f"```\n{result.stdout.strip()}\n```")
+    checks.append("")
+
+    # Docker 磁盘
+    result = subprocess.run(
+        ["docker", "system", "df"],
+        capture_output=True, text=True, timeout=10
+    )
+    if result.returncode == 0:
+        checks.append("## 🐋 Docker 磁盘\n")
+        checks.append(f"```\n{result.stdout.strip()}\n```")
+    checks.append("")
+
+    # 定时任务
+    result = subprocess.run(
+        ["launchctl", "list"],
+        capture_output=True, text=True, timeout=10
+    )
+    if result.returncode == 0:
+        clawdbot_jobs = [l for l in result.stdout.split('\n') if 'clawdbot' in l]
+        checks.append("## ⏰ 定时任务\n")
+        checks.append(f"- 已注册: {len(clawdbot_jobs)} 个")
+        running = sum(1 for j in clawdbot_jobs if j.split('\t')[0] != '-')
+        checks.append(f"- 运行中: {running} 个")
+    checks.append("")
+
+    # 容器 DNS 检查
+    result = subprocess.run(
+        ["docker", "exec", CONTAINER, "nslookup", "oapi.dingtalk.com"],
+        capture_output=True, text=True, timeout=10
+    )
+    dns_ok = result.returncode == 0
+    checks.append("## 🌐 网络状态\n")
+    checks.append(f"- {'✅' if dns_ok else '❌'} 容器 DNS: {'正常' if dns_ok else '异常'}")
+
+    content = '\n'.join(checks)
+
+    today = datetime.datetime.now().strftime("%m月%d日")
+    title = f"🛡️ {today} 系统巡检报告"
+    footer = f"\n\n---\n*自动巡检 · {datetime.datetime.now().strftime('%H:%M')}*"
+
+    return send_dingtalk(title, content + footer)
+
+
+# ========== 入口 ==========
+WORKFLOWS = {
+    "news":      (workflow_news_intel,   "新闻情报"),
+    "daily":     (workflow_daily_report, "每日早报"),
+    "market-am": (lambda: workflow_market("am"), "市场开盘"),
+    "market-pm": (lambda: workflow_market("pm"), "市场收盘"),
+    "crypto":    (workflow_crypto,       "加密货币"),
+    "system":    (workflow_system_check, "系统巡检"),
+}
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] not in WORKFLOWS:
+        print("用法：python3 orchestrator.py <workflow>")
+        print("可用工作流：")
+        for k, (_, desc) in WORKFLOWS.items():
+            print(f"  {k:<12} — {desc}")
+        sys.exit(1)
+
+    wf_name = sys.argv[1]
+    wf_func, wf_desc = WORKFLOWS[wf_name]
+
+    log(f"启动工作流: {wf_desc} ({wf_name})")
+    start = time.time()
+
+    success = wf_func()
+
+    elapsed = time.time() - start
+    status = "✓ 成功" if success else "✗ 失败"
+    log(f"{status} | 工作流: {wf_desc} | 耗时: {elapsed:.1f}s")
+    sys.exit(0 if success else 1)

@@ -1,0 +1,37 @@
+{
+  "models": {
+    "providers": {
+      "openai": {
+        "baseUrl": "http://host.docker.internal:8045/v1",
+        "apiKey": "sk-1061dd59a906409693a1b913fdb0b966",
+        "api": "openai-completions",
+        "models": [
+          {"id": "claude-sonnet-4-5", "name": "Claude Sonnet 4.5", "contextWindow": 200000},
+          {"id": "claude-opus-4", "name": "Claude Opus 4", "contextWindow": 200000},
+          {"id": "gemini-3-pro", "name": "Gemini 3 Pro", "contextWindow": 1000000},
+          {"id": "gpt-4o", "name": "GPT-4o", "contextWindow": 128000},
+          {"id": "gpt-4o-mini", "name": "GPT-4o Mini", "contextWindow": 128000}
+        ]
+      }
+    }
+  },
+  "skills": {
+    "load": {
+      "extraDirs": [
+        "/root/clawd/skills",
+        "/root/.clawdbot/agents/main/agent/skills"
+      ]
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {"primary": "openai/gpt-4o-mini"}
+    }
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "token": "aoK2fs4tmv7c-cLj0_wiBLwwcHUaF1mV9BOWUWw7uD4"
+    }
+  }
+}

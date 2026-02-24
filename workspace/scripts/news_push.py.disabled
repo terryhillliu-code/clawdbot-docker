@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""全球新闻推送"""
+import subprocess
+import json
+import datetime
+
+def get_news():
+    try:
+        result = subprocess.run(
+            ["python3", "/root/workspace/skills/situation-report/sitrep.py", "news"],
+            capture_output=True, text=True, timeout=60
+        )
+        if result.returncode == 0:
+            return json.loads(result.stdout)
+        return None
+    except:
+        return None
+
+def format_news(data):
+    if not data or not data.get("articles"):
+        return "暂无新闻"
+    
+    flags = {"English": "🇬🇧", "Chinese": "🇨🇳", "French": "🇫🇷", "German": "🇩🇪"}
+    lines = []
+    for i, a in enumerate(data["articles"][:10], 1):
+        f = flags.get(a.get("language", ""), "🌐")
+        lines.append(f"{i}. {f} [{a['title']}]({a['url']})")
+    return "\n".join(lines)
+
+def send_dingtalk(title, content):
+    subprocess.run(
+        ["python3", "/root/workspace/skills/dingtalk-push/dingtalk.py", "markdown", title, content],
+        capture_output=True, text=True
+    )
+
+if __name__ == "__main__":
+    now = datetime.datetime.now().strftime("%H:%M")
+    data = get_news()
+    content = f"## 🌍 全球要闻 ({now})\n\n{format_news(data)}"
+    send_dingtalk("🌍 全球要闻", content)
+    print("新闻已推送")

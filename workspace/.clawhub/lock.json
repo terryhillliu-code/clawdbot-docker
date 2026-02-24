@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "skills": {
+    "wechat-article-search": {
+      "version": "0.0.1",
+      "installedAt": 1770827729426
+    },
+    "wechat-search": {
+      "version": "1.0.3",
+      "installedAt": 1770828351250
+    }
+  }
+}

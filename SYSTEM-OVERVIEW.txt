@@ -1,0 +1,127 @@
+================================================================================
+  系统全景说明文档
+  最后更新: 2026-02-20
+  OpenClaw 版本: 2026.2.19
+  Antigravity Tools 版本: 4.1.21
+================================================================================
+
+
+一、系统组成
+================================================================================
+
+  1. OpenClaw (核心)          - 容器内运行的 AI 聊天助手
+  2. Antigravity Tools        - 宿主机上运行的 LLM 网关
+  3. Situation Monitor        - 全球态势感知仪表板
+  4. 监控体系                 - launchd 定时任务保障系统健康
+
+架构图：
+
+  你 (浏览器)
+    |
+    |--- http://127.0.0.1:18789 ---> OpenClaw (Docker 容器)
+    |                                   |
+    |                                   |--- 调用 skills (27 个)
+    |                                   |      +-- situation-report (态势数据)
+    |                                   |      +-- dingtalk-push (钉钉推送)
+    |                                   |      +-- web-summary (网页摘要)
+    |                                   |      +-- ... 
+    |                                   |
+    |                                   |--- http://host.docker.internal:8045/v1
+    |                                         +---> Antigravity Tools (LLM)
+    |
+    |--- http://127.0.0.1:3000 ----> Situation Monitor (仪表板)
+
+
+二、版本信息
+================================================================================
+
+  组件                 版本              更新日期
+  OpenClaw             2026.2.19         2026-02-20
+  Antigravity Tools    4.1.21            2026-02-20
+  Situation Monitor    -                 -
+
+  可用 LLM 模型：
+    Claude:  claude-sonnet-4-5, claude-opus-4-6, claude-opus-4-5-thinking
+             claude-sonnet-4-5-thinking, claude-haiku-4
+    Gemini:  gemini-3-pro, gemini-3-pro-image, gemini-3-flash
+    GPT:     gpt-4o, gpt-4o-mini
+
+
+三、日常使用
+================================================================================
+
+  与 AI 对话：
+    浏览器打开 http://127.0.0.1:18789
+
+  查看态势仪表板：
+    浏览器打开 http://127.0.0.1:3000
+
+  钉钉推送：
+    docker exec clawdbot python3 /root/workspace/skills/dingtalk-push/dingtalk.py text "消息"
+    docker exec clawdbot python3 /root/workspace/skills/dingtalk-push/dingtalk.py markdown "标题" "正文"
+
+  查看系统状态：
+    docker ps
+    docker logs clawdbot --tail 20
+
+
+四、文件位置
+================================================================================
+
+  ~/clawdbot-docker/
+    docker-compose.yml       容器编排
+    Dockerfile               镜像构建
+    entrypoint.sh            入口脚本
+    patch.js                 中文化补丁
+    data/openclaw/           OpenClaw 数据
+    skills/                  Skills 源码 (27 个)
+    backups/                 备份
+
+  ~/situation-monitor/       态势仪表板项目
+
+  ~/bin/                     监控脚本
+    clawdbot-health-monitor.sh
+    clawdbot-metrics-sample.sh
+    clawdbot-disk-watch.sh
+
+
+五、备份与恢复
+================================================================================
+
+  当前备份：
+    ~/clawdbot-docker/backups/20260220-235136/
+      clawdbot-image.tar.gz    完整镜像 (631MB)
+      data.tgz                 数据
+      skills.tgz               技能
+      配置文件若干
+
+  恢复命令：
+    cd ~/clawdbot-docker
+    docker compose down
+    gunzip -c backups/20260220-235136/clawdbot-image.tar.gz | docker load
+    tar xzf backups/20260220-235136/data.tgz
+    tar xzf backups/20260220-235136/skills.tgz
+    docker compose up -d
+
+
+六、端口速查
+================================================================================
+
+  端口      服务                绑定        状态
+  18789     OpenClaw            仅本机      长期运行
+  3000      Situation Monitor   仅本机      长期运行
+  8045      Antigravity Tools   宿主机      需手动启动
+
+
+七、安全规则
+================================================================================
+
+  不要执行：
+    docker system prune
+    docker image prune -a
+    docker volume prune
+
+  操作前确认：
+    docker ps
+    pwd
+

@@ -1,0 +1,29 @@
+services:
+  clawdbot:
+    build: .
+    container_name: clawdbot
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "0.0.0.0:18789:18789"
+    environment:
+      - TZ=Asia/Shanghai
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=http://host.docker.internal:8045/v1
+      - GH_TOKEN=${GH_TOKEN}
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    volumes:
+      - ./data/openclaw:/root/.openclaw
+      - ./data/clawdbot:/root/.clawdbot
+      - ./workspace:/root/workspace
+      - ./skills:/root/workspace/skills
+      - ./canvas:/root/clawd/canvas
+      - "/Users/liufang/Documents/clawdbot download:/root/downloads"
+      - "/Users/liufang/Documents/video out:/root/video_out"
+      - "/Users/liufang/Documents/clawdbot_download/arxiv papers:/root/arxiv_papers"
+      - "/Users/liufang/KnowledgeBase:/root/knowledge-base"
