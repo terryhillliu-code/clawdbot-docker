@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-多 Agent 工作流编排器 v4.0
+多 Agent 工作流编排器 v4.1
 
-变更：
-- news/daily 工作流改为调用 tanwei-bot（RSS 源更稳定）
-- market/crypto/system 保持原有逻辑
-- 钉钉推送在宿主机直推
+新增：
+- 错误告警机制（钉钉 + 飞书双渠道）
+- send_feishu() 函数
+- send_alert() 统一告警入口
 """
 import subprocess
 import json
@@ -40,6 +40,7 @@ def _load_env():
 _ENV = _load_env()
 DINGTALK_WEBHOOK = _ENV.get("DINGTALK_WEBHOOK", "")
 DINGTALK_SECRET = _ENV.get("DINGTALK_SECRET", "")
+FEISHU_WEBHOOK = _ENV.get("FEISHU_WEBHOOK", "")
 
 AGENTS = {
     "zhiwei":  {"id": "main",         "role": "项目经理"},
@@ -75,15 +76,21 @@ def call_agent(agent_key, message, timeout=180):
         )
         output = result.stdout.strip()
         if result.returncode != 0:
-            log(f"✗ {agent_key} 失败: {result.stderr[:200]}")
+            error = f"{agent_key} 失败: {result.stderr[:200]}"
+            log(f"✗ {error}")
+            send_alert(f"{agent_key} Agent 调用失败", error)
             return None
         log(f"✓ {agent_key} 完成 ({len(output)} 字符)")
         return output
     except subprocess.TimeoutExpired:
-        log(f"✗ {agent_key} 超时 ({timeout}s)")
+        error = f"{agent_key} 超时 ({timeout}s)"
+        log(f"✗ {error}")
+        send_alert(f"{agent_key} Agent 超时", error)
         return None
     except Exception as e:
-        log(f"✗ {agent_key} 异常: {e}")
+        error = f"{agent_key} 异常: {e}"
+        log(f"✗ {error}")
+        send_alert(f"{agent_key} Agent 异常", str(e))
         return None
 
 def call_script(script_path, args="", timeout=60):
@@ -94,13 +101,17 @@ def call_script(script_path, args="", timeout=60):
         )
         if result.returncode == 0:
             return result.stdout.strip()
-        log(f"脚本失败: {script_path} → {result.stderr[:100]}")
+        error = f"{script_path} → {result.stderr[:100]}"
+        log(f"脚本失败: {error}")
+        send_alert(f"脚本执行失败", error)
         return None
     except subprocess.TimeoutExpired:
-        log(f"脚本超时: {script_path}")
+        error = f"脚本超时: {script_path}"
+        log(error)
+        send_alert("脚本超时", error)
         return None
 
-def call_tanwei_bot(workflow_name, timeout=300):
+def call_tanwei_bot(workflow_name, timeout=600):
     """调用 tanwei-bot 执行工作流"""
     cmd = [
         TANWEI_VENV_PYTHON, "-m", "tanwei.cli", "run", workflow_name
@@ -117,13 +128,19 @@ def call_tanwei_bot(workflow_name, timeout=300):
             log(f"✓ tanwei-bot 完成: {workflow_name}")
             return True
         else:
-            log(f"✗ tanwei-bot 失败: {result.stderr[:200]}")
+            error = f"tanwei-bot {workflow_name} 失败: {result.stderr[:200]}"
+            log(f"✗ {error}")
+            send_alert(f"tanwei-bot 工作流失败", error)
             return False
     except subprocess.TimeoutExpired:
-        log(f"✗ tanwei-bot 超时 ({timeout}s)")
+        error = f"tanwei-bot 超时 ({timeout}s): {workflow_name}"
+        log(f"✗ {error}")
+        send_alert("tanwei-bot 超时", error)
         return False
     except Exception as e:
-        log(f"✗ tanwei-bot 异常: {e}")
+        error = f"tanwei-bot 异常: {e}"
+        log(f"✗ {error}")
+        send_alert("tanwei-bot 异常", str(e))
         return False
 
 def send_dingtalk(title, content):
@@ -171,7 +188,64 @@ def send_dingtalk(title, content):
         log(f"✗ 钉钉推送异常: {e}")
         return False
 
-# ========== 工作流 ==========
+def send_feishu(title, content):
+    """宿主机直接推送飞书"""
+    if not FEISHU_WEBHOOK:
+        log("⚠️ 飞书 webhook 未配置，跳过飞书推送")
+        return False
+    try:
+        payload = json.dumps({
+            "msg_type": "interactive",
+            "card": {
+                "header": {
+                    "title": {"tag": "plain_text", "content": title}
+                },
+                "elements": [{
+                    "tag": "markdown",
+                    "content": content
+                }]
+            }
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            FEISHU_WEBHOOK,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            result = json.loads(resp.read().decode())
+
+        if result.get("code", 0) == 0:
+            log(f"✓ 飞书推送成功: {title}")
+            return True
+        else:
+            log(f"✗ 飞书返回错误: {result}")
+            return False
+    except Exception as e:
+        log(f"✗ 飞书推送异常: {e}")
+        return False
+
+def send_alert(title, error_msg):
+    """发送错误告警（钉钉必发 + 飞书尝试）"""
+    timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    content = f"""**时间**: {timestamp}
+
+**错误信息**:
+{error_msg[:500]}
+
+---
+*自动告警*
+"""
+    # 钉钉必发
+    send_dingtalk(f"⚠️ {title}", content)
+    
+    # 飞书尝试（失败不影响）
+    if FEISHU_WEBHOOK:
+        try:
+            send_feishu(f"⚠️ {title}", content)
+        except Exception as e:
+            log(f"⚠️ 飞书告警失败（已忽略）: {e}")
 
 def workflow_news_intel():
     """新闻情报 → 调用 tanwei-bot（RSS源 + 双渠道推送）"""
@@ -183,23 +257,24 @@ def workflow_daily_report():
     log("=== 启动每日早报工作流（tanwei-bot 引擎）===")
     return call_tanwei_bot("daily-report")
 
-def workflow_market(session="am"):
-    """市场行情工作流"""
-    log(f"=== 启动市场行情工作流 ({session}) ===")
+def workflow_market(session):
+    """美股市场工作流"""
+    log(f"=== 启动美股市场工作流 ({session}) ===")
     label = "开盘" if session == "am" else "收盘"
-
+    
     market_data = call_script(
         "/root/workspace/skills/situation-report/sitrep.py", "markets"
     )
-    if not market_data:
-        log("市场数据采集失败")
+    if not market_data or len(market_data) < 50:
+        error = f"市场数据采集失败或数据过短 ({len(market_data) if market_data else 0} 字符)"
+        log(error)
+        send_alert("市场数据采集失败", error)
         return False
 
-    analysis = call_agent("zhiwei", f"""
-请对以下市场数据生成{label}播报。
+    analysis = call_agent("zhiwei", f"""请分析以下美股{label}数据，给出简明播报：
 
 要求：
-1. 主要指数涨跌一览（用列表格式）
+1. 主要指数表现（涨跌幅）
 2. 行情综合判断（2-3 句话）
 3. 需要关注的异动和原因分析
 4. 如有相关新闻链接，用 [标题](URL) 格式附上
@@ -233,7 +308,9 @@ def workflow_market(session="am"):
 """, timeout=120)
 
     if not analysis or len(analysis) < 50:
-        log("分析失败，跳过市场播报")
+        error = f"市场分析失败，分析结果过短 ({len(analysis) if analysis else 0} 字符)"
+        log(error)
+        send_alert("市场分析失败", error)
         return False
 
     today = datetime.datetime.now().strftime("%m月%d日")
@@ -249,18 +326,56 @@ def workflow_crypto():
         "/root/workspace/skills/situation-report/sitrep.py", "crypto"
     )
     if not crypto_data:
-        log("加密数据采集失败")
+        error = "加密数据采集失败"
+        log(error)
+        send_alert("加密数据采集失败", error)
+        return False
+
+    analysis = call_agent("zhiwei", f"""请分析以下加密货币市场数据，给出简明播报：
+
+要求：
+1. 主要币种表现（价格 + 24h涨跌幅）
+2. 市场整体判断（2-3 句话）
+3. 需要关注的异动
+4. 控制在 400 字内
+5. 使用 Markdown 列表格式，禁止表格
+
+输出格式：
+
+## 💰 主要币种
+
+- ₿ BTC：$xx,xxx（-x.xx%）
+- Ξ ETH：$x,xxx（-x.xx%）
+（列出所有币种）
+
+## 🔍 市场研判
+
+2-3 句话的综合分析。
+
+## ⚡ 异动关注
+
+- 异动描述 + 可能原因
+
+---数据---
+{crypto_data[:2000]}
+""", timeout=120)
+
+    if not analysis or len(analysis) < 50:
+        error = f"加密货币分析失败 ({len(analysis) if analysis else 0} 字符)"
+        log(error)
+        send_alert("加密货币分析失败", error)
         return False
 
     today = datetime.datetime.now().strftime("%m月%d日 %H:%M")
     title = f"₿ {today} 加密市场速报"
-    footer = f"\n\n---\n*AI 自动生成*"
-    return send_dingtalk(title, crypto_data + footer)
+    footer = f"\n\n---\n*AI 自动生成 · {datetime.datetime.now().strftime('%H:%M')}*"
+    return send_dingtalk(title, analysis + footer)
 
 def workflow_system_check():
     """系统巡检工作流（宿主机直接检查）"""
     log("=== 启动系统巡检工作流 ===")
     checks = []
+    has_warning = False
 
     # 容器状态
     result = subprocess.run(
@@ -271,6 +386,9 @@ def workflow_system_check():
         checks.append("## 🐳 容器状态\n")
         for line in result.stdout.strip().split('\n'):
             status = "✅" if "Up" in line else "❌"
+            if "❌" in status:
+                has_warning = True
+                send_alert("容器状态异常", line)
             checks.append(f"- {status} {line}")
     checks.append("")
 
@@ -281,6 +399,15 @@ def workflow_system_check():
     if result.returncode == 0:
         checks.append("## 💾 磁盘使用\n")
         checks.append(f"```\n{result.stdout.strip()}\n```")
+        # 检查磁盘使用率
+        for line in result.stdout.split('\n')[1:]:
+            if line.strip():
+                parts = line.split()
+                if len(parts) >= 5:
+                    usage = parts[4].rstrip('%')
+                    if usage.isdigit() and int(usage) > 80:
+                        has_warning = True
+                        send_alert("磁盘使用率过高", f"磁盘使用率: {usage}%")
     checks.append("")
 
     # Docker 磁盘
@@ -297,7 +424,7 @@ def workflow_system_check():
         ["launchctl", "list"], capture_output=True, text=True, timeout=10
     )
     if result.returncode == 0:
-        clawdbot_jobs = [l for l in result.stdout.split('\n') if 'clawdbot' in l]
+        clawdbot_jobs = [l for l in result.stdout.split('\n') if 'clawdbot' in l or 'feishu' in l]
         checks.append("## ⏰ 定时任务\n")
         checks.append(f"- 已注册: {len(clawdbot_jobs)} 个")
         running = sum(1 for j in clawdbot_jobs if j.split('\t')[0] != '-')
@@ -315,10 +442,14 @@ def workflow_system_check():
         checks.append("- ✅ 配置正常")
     else:
         checks.append(f"- ❌ 配置异常: {tanwei_check.stderr[:100]}")
+        has_warning = True
+        send_alert("tanwei-bot 配置异常", tanwei_check.stderr[:200])
 
     content = '\n'.join(checks)
     today = datetime.datetime.now().strftime("%m月%d日")
     title = f"🛡️ {today} 系统巡检报告"
+    if has_warning:
+        title = f"⚠️ {today} 系统巡检报告（有异常）"
     footer = f"\n\n---\n*自动巡检 · {datetime.datetime.now().strftime('%H:%M')}*"
     return send_dingtalk(title, content + footer)
 
@@ -332,6 +463,11 @@ WORKFLOWS = {
     "system":    (workflow_system_check, "系统巡检"),
 }
 
+def is_quiet_hours():
+    """23:00 - 08:00 为静默时段，不自动推送"""
+    hour = datetime.datetime.now().hour
+    return hour >= 23 or hour < 8
+
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in WORKFLOWS:
         print("用法：python3 orchestrator.py <workflow>")
@@ -343,10 +479,20 @@ if __name__ == "__main__":
     wf_name = sys.argv[1]
     wf_func, wf_desc = WORKFLOWS[wf_name]
 
+    # 静默时段检查
+    if is_quiet_hours():
+        log(f"⏸️ 静默时段（23:00-08:00），跳过工作流: {wf_desc} ({wf_name})")
+        sys.exit(0)
+
     log(f"启动工作流: {wf_desc} ({wf_name})")
     start = time.time()
     success = wf_func()
     elapsed = time.time() - start
     status = "✓ 成功" if success else "✗ 失败"
     log(f"{status} | 工作流: {wf_desc} | 耗时: {elapsed:.1f}s")
+    
+    # 工作流整体失败也告警
+    if not success:
+        send_alert(f"工作流失败: {wf_desc}", f"工作流 {wf_name} 执行失败，耗时 {elapsed:.1f}s")
+    
     sys.exit(0 if success else 1)

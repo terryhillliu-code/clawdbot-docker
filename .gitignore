@@ -10,3 +10,8 @@ config.bak.*/
 *.bak
 *.broken
 *.pre-rag
+workspace/data/
+workspace/secrets/
+*.wav
+*.webm
+*.mp4
