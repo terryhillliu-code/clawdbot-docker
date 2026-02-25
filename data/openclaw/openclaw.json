@@ -281,13 +281,86 @@
             "maxTokens": 8192
           }
         ]
+      },
+      "bailian": {
+        "baseUrl": "https://coding.dashscope.aliyuncs.com/v1",
+        "apiKey": "sk-sp-d8982e37bfa24ea086b039bb343aeac1",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "qwen3.5-plus",
+            "name": "Qwen 3.5 Plus（通用强）",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 65536
+          },
+          {
+            "id": "qwen3-coder-plus",
+            "name": "Qwen 3 Coder Plus（编程专用）",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 65536
+          },
+          {
+            "id": "qwen3-max-2026-01-23",
+            "name": "Qwen 3 Max（最强）",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 262144,
+            "maxTokens": 65536
+          },
+          {
+            "id": "kimi-k2.5",
+            "name": "Kimi K2.5（超长上下文）",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 262144,
+            "maxTokens": 32768
+          }
+        ]
       }
     }
   },
   "agents": {
     "defaults": {
       "model": {
-        "primary": "dashscope/qwen3.5-plus"
+        "primary": "bailian/qwen3-coder-plus"
       },
       "workspace": "/root/workspace",
       "compaction": {
@@ -310,7 +383,7 @@
         "name": "researcher",
         "workspace": "/root/workspace",
         "agentDir": "/root/.openclaw/agents/researcher/agent",
-        "model": "dashscope/qwen3.5-plus",
+        "model": "bailian/qwen3.5-plus",
         "identity": {
           "name": "探微",
           "emoji": "🔬"
@@ -321,7 +394,7 @@
         "name": "developer",
         "workspace": "/root/workspace",
         "agentDir": "/root/.openclaw/agents/developer/agent",
-        "model": "dashscope/qwen3.5-plus",
+        "model": "bailian/qwen3.5-plus",
         "identity": {
           "name": "筑微",
           "emoji": "⚒️"
@@ -332,7 +405,7 @@
         "name": "operator",
         "workspace": "/root/workspace",
         "agentDir": "/root/.openclaw/agents/operator/agent",
-        "model": "dashscope/qwen3.5-plus",
+        "model": "bailian/qwen3.5-plus",
         "identity": {
           "name": "通微",
           "emoji": "📡"

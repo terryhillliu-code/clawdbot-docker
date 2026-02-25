@@ -23,8 +23,8 @@ CACHE_DIR = Path("/root/workspace/data/douyin_cache")
 ENV_FILE = "/root/workspace/secrets/.env"
 HOST_ENV_FILE = os.path.expanduser("~/tanwei-bot/.env")
 
-DASHSCOPE_API_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
-DEFAULT_MODEL = "qwen-plus"
+DASHSCOPE_API_URL = "https://coding.dashscope.aliyuncs.com/v1/chat/completions"  # Coding Plan
+DEFAULT_MODEL = "qwen3.5-plus"  # Coding Plan
 DEFAULT_WHISPER_MODEL = "small"
 
 
@@ -51,13 +51,28 @@ def load_env():
 
 
 def get_api_key():
+    """优先使用 CODING_PLAN_API_KEY，降级到 DASHSCOPE_API_KEY"""
+    # 先尝试 CODING_PLAN_API_KEY（环境变量）
+    key = os.environ.get("CODING_PLAN_API_KEY")
+    if key:
+        return key
+    
+    # 从 .env 文件读取
+    env = load_env()
+    key = env.get("CODING_PLAN_API_KEY")
+    if key:
+        return key
+    
+    # 降级到 DASHSCOPE_API_KEY
     key = os.environ.get("DASHSCOPE_API_KEY")
-    if not key:
-        env = load_env()
-        key = env.get("DASHSCOPE_API_KEY")
-    if not key:
-        raise ValueError("未找到 DASHSCOPE_API_KEY")
-    return key
+    if key:
+        return key
+    
+    key = env.get("DASHSCOPE_API_KEY")
+    if key:
+        return key
+    
+    raise ValueError("未找到 CODING_PLAN_API_KEY 或 DASHSCOPE_API_KEY")
 
 
 def call_llm(prompt, system_prompt="", model=DEFAULT_MODEL, max_tokens=4000):

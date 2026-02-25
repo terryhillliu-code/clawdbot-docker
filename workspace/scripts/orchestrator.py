@@ -240,12 +240,24 @@ def send_alert(title, error_msg):
     # 钉钉必发
     send_dingtalk(f"⚠️ {title}", content)
     
-    # 飞书尝试（失败不影响）
-    if FEISHU_WEBHOOK:
-        try:
-            send_feishu(f"⚠️ {title}", content)
-        except Exception as e:
-            log(f"⚠️ 飞书告警失败（已忽略）: {e}")
+    # 飞书告警（调用独立脚本）
+    try:
+        feishu_script = os.path.expanduser("~/feishu-gateway/send_alert.py")
+        feishu_venv = os.path.expanduser("~/feishu-gateway/venv/bin/python3")
+        
+        if os.path.exists(feishu_script) and os.path.exists(feishu_venv):
+            result = subprocess.run(
+                [feishu_venv, feishu_script, f"⚠️ {title}", content],
+                capture_output=True, text=True, timeout=10
+            )
+            if result.returncode == 0:
+                log("✅ 飞书告警发送成功")
+            else:
+                log(f"⚠️ 飞书告警失败: {result.stderr[:100]}")
+        else:
+            log("⚠️ 飞书告警脚本不存在，跳过")
+    except Exception as e:
+        log(f"⚠️ 飞书告警异常（已忽略）: {e}")
 
 def workflow_news_intel():
     """新闻情报 → 调用 tanwei-bot（RSS源 + 双渠道推送）"""
