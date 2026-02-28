@@ -7,11 +7,11 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "0.0.0.0:18789:18789"
+    env_file:
+      - /Users/liufang/.secrets/docker.env
     environment:
       - TZ=Asia/Shanghai
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_BASE_URL=http://host.docker.internal:8045/v1
-      - GH_TOKEN=${GH_TOKEN}
     logging:
       driver: json-file
       options:
@@ -27,3 +27,5 @@ services:
       - "/Users/liufang/Documents/video out:/root/video_out"
       - "/Users/liufang/Documents/clawdbot_download/arxiv papers:/root/arxiv_papers"
       - "/Users/liufang/KnowledgeBase:/root/knowledge-base"
+      - "/Users/liufang/.cache/huggingface:/root/.cache/huggingface:ro"
+      - "/Users/liufang/Documents/Library:/root/library:ro"
