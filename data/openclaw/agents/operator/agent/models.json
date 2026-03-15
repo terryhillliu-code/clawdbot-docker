@@ -1,14 +1,31 @@
 {
   "providers": {
-    "openai": {
-      "baseUrl": "http://host.docker.internal:8045/v1",
-      "apiKey": "sk-1061dd59a906409693a1b913fdb0b966",
+    "bailian": {
+      "baseUrl": "https://coding.dashscope.aliyuncs.com/v1",
+      "apiKey": "sk-sp-d8982e37bfa24ea086b039bb343aeac1",
       "api": "openai-completions",
       "models": [
         {
-          "id": "claude-sonnet-4-5",
-          "name": "Opus 4.6 Thinking (最强)",
-          "contextWindow": 200000,
+          "id": "qwen3.5-plus",
+          "name": "Qwen 3.5 Plus（通用强）",
+          "reasoning": false,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 1000000,
+          "maxTokens": 65536,
+          "api": "openai-completions"
+        },
+        {
+          "id": "qwen3-coder-plus",
+          "name": "Qwen 3 Coder Plus（编程专用）",
           "reasoning": false,
           "input": [
             "text"
@@ -19,8 +36,86 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "contextWindow": 1000000,
+          "maxTokens": 65536,
+          "api": "openai-completions"
         },
+        {
+          "id": "qwen3-max-2026-01-23",
+          "name": "Qwen 3 Max（最强）",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144,
+          "maxTokens": 65536,
+          "api": "openai-completions"
+        },
+        {
+          "id": "kimi-k2.5",
+          "name": "Kimi K2.5（超长上下文）",
+          "reasoning": false,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144,
+          "maxTokens": 32768,
+          "api": "openai-completions"
+        },
+        {
+          "id": "glm-5",
+          "name": "GLM-5",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "MiniMax-M2.5",
+          "name": "MiniMax M2.5",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 1000000,
+          "maxTokens": 16384,
+          "api": "openai-completions"
+        }
+      ]
+    },
+    "openai": {
+      "baseUrl": "http://host.docker.internal:8045/v1",
+      "apiKey": "sk-1061dd59a906409693a1b913fdb0b966",
+      "api": "openai-completions",
+      "models": [
         {
           "id": "claude-opus-4-6",
           "name": "Opus 4.6",
@@ -35,7 +130,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "claude-opus-4-5-thinking",
@@ -51,7 +147,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "claude-sonnet-4-5-thinking",
@@ -67,23 +164,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
-        },
-        {
-          "id": "claude-sonnet-4-5",
-          "name": "Sonnet 4.5",
-          "contextWindow": 200000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "claude-haiku-4",
@@ -99,7 +181,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gemini-3-pro",
@@ -115,7 +198,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gemini-3-pro-image",
@@ -131,7 +215,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gemini-3-flash",
@@ -147,7 +232,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gpt-4o",
@@ -163,7 +249,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gpt-4o-mini",
@@ -179,7 +266,8 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "claude-opus-4-6-thinking",
@@ -195,7 +283,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 200000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "claude-opus-4-6-20260201",
@@ -211,7 +300,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 200000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "claude-haiku-4-5-20251001",
@@ -227,7 +317,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 200000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gemini-3-pro-high",
@@ -243,7 +334,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gemini-2.5-flash",
@@ -259,7 +351,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gemini-2.5-flash-thinking",
@@ -275,7 +368,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "gpt-4-turbo",
@@ -291,7 +385,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 128000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         }
       ]
     },
@@ -314,7 +409,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "qwen-plus",
@@ -330,7 +426,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "qwen-max",
@@ -346,7 +443,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "qwen-turbo",
@@ -362,7 +460,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "qwen-long",
@@ -378,7 +477,8 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
         },
         {
           "id": "qwen2.5-72b-instruct",
@@ -394,7 +494,42 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "kimi-k2.5",
+          "name": "Kimi K2.5 (超长上下文)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 131072,
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "qwen3-coder-plus",
+          "name": "Qwen3 Coder Plus (代码)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 131072,
+          "maxTokens": 8192,
+          "api": "openai-completions"
         }
       ]
     },

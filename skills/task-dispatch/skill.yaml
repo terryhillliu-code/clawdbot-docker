@@ -1,0 +1,23 @@
+name: task-dispatch
+version: 1.0.0
+description: 将开发需求转换为任务单，提交给执行器处理。用于：修改代码、新增功能、修复Bug、调整配置、修改Prompt。
+author: zhiwei-system
+triggers:
+  - "修改代码"
+  - "改一下"
+  - "新增功能"
+  - "添加功能"
+  - "修复"
+  - "fix"
+  - "优化"
+  - "调整配置"
+  - "修改配置"
+  - "改个参数"
+  - "开发"
+  - "实现"
+  - "部署"
+parameters:
+  - name: requirement
+    type: string
+    required: true
+    description: "用户的原始需求描述"

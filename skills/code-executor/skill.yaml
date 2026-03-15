@@ -1,0 +1,23 @@
+name: code-executor
+version: 1.0.0
+description: 在安全沙箱中执行 Python/Bash/JavaScript 代码
+author: zhiwei-bot
+triggers:
+  - "执行代码"
+  - "运行脚本"
+  - "run code"
+  - "execute"
+parameters:
+  - name: language
+    type: string
+    required: true
+    description: "编程语言: python, bash, javascript"
+  - name: code
+    type: string
+    required: true
+    description: "要执行的代码"
+  - name: timeout
+    type: integer
+    required: false
+    default: 30
+    description: "超时时间(秒)"

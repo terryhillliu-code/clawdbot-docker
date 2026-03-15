@@ -3,39 +3,46 @@
     "deviceId": "b1d3c29af578d115016bb01d2273aa3f3f716c119d3130e9aaa99a969847b78c",
     "publicKey": "uulFiXPAqV2pHLErTAbss34JRBJuBRrOjcEX8RMQPxk",
     "platform": "linux",
-    "clientId": "cli",
-    "clientMode": "cli",
+    "clientId": "gateway-client",
+    "clientMode": "backend",
     "role": "operator",
     "roles": [
       "operator"
     ],
     "scopes": [
-      "operator.pairing",
-      "operator.write",
       "operator.admin",
+      "operator.read",
+      "operator.write",
       "operator.approvals",
-      "operator.read"
+      "operator.pairing"
+    ],
+    "approvedScopes": [
+      "operator.admin",
+      "operator.read",
+      "operator.write",
+      "operator.approvals",
+      "operator.pairing"
     ],
     "tokens": {
       "operator": {
-        "token": "iSM5063jqnC0ol9UeXE83trxAQITbSDq7AeRbwfsoWw",
+        "token": "mWZvFLb55TLiLUUjDWi-1BoaHw_hVJkt55h-FpTh4jQ",
         "role": "operator",
         "scopes": [
           "operator.admin",
           "operator.approvals",
-          "operator.pairing"
+          "operator.pairing",
+          "operator.read",
+          "operator.write"
         ],
-        "createdAtMs": 1770740433723,
-        "rotatedAtMs": 1771750831023,
-        "lastUsedAtMs": 1771336787757
+        "createdAtMs": 1772125593245
       }
     },
-    "createdAtMs": 1770740433723,
-    "approvedAtMs": 1770740433723
+    "createdAtMs": 1772125593245,
+    "approvedAtMs": 1772125593245
   },
-  "1ed6cc632e5f09acc5f6b9e46b3270737d48d202e12a29f6f77c1520db7d21ee": {
-    "deviceId": "1ed6cc632e5f09acc5f6b9e46b3270737d48d202e12a29f6f77c1520db7d21ee",
-    "publicKey": "Euf4UVbXPA0V8Htgtvr4bfbQYRkAntLoiifRCS3GFWY",
+  "1a7465574739ac6bed7717b0ab74ee7a40941ca57ee3ab650836160101cd77b0": {
+    "deviceId": "1a7465574739ac6bed7717b0ab74ee7a40941ca57ee3ab650836160101cd77b0",
+    "publicKey": "DWoXO4Fem0PD7uqYIOlF6sad9579-MVnSq9fHMCRsFo",
     "platform": "MacIntel",
     "clientId": "openclaw-control-ui",
     "clientMode": "webchat",
@@ -48,21 +55,26 @@
       "operator.approvals",
       "operator.pairing"
     ],
-    "remoteIp": "140.82.116.6",
+    "approvedScopes": [
+      "operator.admin",
+      "operator.approvals",
+      "operator.pairing"
+    ],
+    "remoteIp": "140.82.121.5",
     "tokens": {
       "operator": {
-        "token": "537fa25d73c14e3ab388b5ab63b70c57",
+        "token": "kxnoeTwfrPK8q0i8TP8x-vVNZ04EGhjwzrfgPJVqUxs",
         "role": "operator",
         "scopes": [
           "operator.admin",
           "operator.approvals",
           "operator.pairing"
         ],
-        "createdAtMs": 1770740492081,
-        "lastUsedAtMs": 1771999768819
+        "createdAtMs": 1772125614066,
+        "lastUsedAtMs": 1773574183828
       }
     },
-    "createdAtMs": 1770740492081,
-    "approvedAtMs": 1770740492081
+    "createdAtMs": 1772125614066,
+    "approvedAtMs": 1772125614066
   }
 }

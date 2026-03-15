@@ -33,6 +33,12 @@ ARCHITECT_KEYWORDS = [
     "diffusion", "multimodal", "reasoning", "agent",
     "mixture of experts", "MoE", "speculative decoding",
     "KV cache", "flash attention", "sparse",
+    # 芯片封装相关
+    "packaging", "advanced packaging", "chiplet", "interposer",
+    "TSV", "through-silicon via", "CoWoS", "HBM", "high bandwidth memory",
+    "3D IC", "2.5D", "die stacking", "wafer bonding", "RDL",
+    "semiconductor packaging", "chip packaging", "bump", "microbump",
+    "hybrid bonding", "silicon interconnect", "package integration",
 ]
 
 def parse(xml):

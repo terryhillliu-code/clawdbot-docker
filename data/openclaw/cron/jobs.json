@@ -1,34 +1,4 @@
 {
   "version": 1,
-  "jobs": [
-    {
-      "id": "74794b91-baea-47d1-881b-63d315493e5d",
-      "agentId": "main",
-      "name": "每日知微报告推送至钉钉",
-      "enabled": false,
-      "createdAtMs": 1771336787775,
-      "updatedAtMs": 1771556818485,
-      "schedule": {
-        "kind": "cron",
-        "expr": "0 11 * * *"
-      },
-      "sessionTarget": "isolated",
-      "wakeMode": "now",
-      "payload": {
-        "thinking": "off",
-        "kind": "agentTurn",
-        "message": "exec python3 /root/workspace/scripts/daily_push_report.py"
-      },
-      "delivery": {
-        "mode": "announce"
-      },
-      "state": {
-        "lastRunAtMs": 1771556809839,
-        "lastStatus": "error",
-        "lastDurationMs": 8646,
-        "consecutiveErrors": 3,
-        "lastError": "Unsupported channel: whatsapp"
-      }
-    }
-  ]
+  "jobs": []
 }

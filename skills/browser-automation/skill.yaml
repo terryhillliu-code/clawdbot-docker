@@ -1,0 +1,23 @@
+name: browser-automation
+version: 1.0.0
+description: 浏览器自动化，支持 JS 渲染页面的抓取和截图
+author: zhiwei-bot
+triggers:
+  - "浏览器"
+  - "截图"
+  - "抓取页面"
+  - "screenshot"
+parameters:
+  - name: url
+    type: string
+    required: true
+    description: "目标网址"
+  - name: action
+    type: string
+    required: false
+    default: "extract_text"
+    description: "操作类型: extract_text, screenshot, pdf"
+  - name: selector
+    type: string
+    required: false
+    description: "CSS选择器，用于提取特定元素"

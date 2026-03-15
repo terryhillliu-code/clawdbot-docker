@@ -1,0 +1,6 @@
+{
+  "google-antigravity": {
+    "apiKey": "sk-1061dd59a906409693a1b913fdb0b966",
+    "baseUrl": "http://host.docker.internal:8045/v1"
+  }
+}
