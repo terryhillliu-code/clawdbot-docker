@@ -1,0 +1,452 @@
+{
+  "agent:developer:main": {
+    "sessionId": "feishu-ou_6daf1267be205885ca7c97be80eb1a32-chain-0",
+    "updatedAt": 1772073170629,
+    "skillsSnapshot": {
+      "prompt": "\n\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nWhen a skill file references a relative path, resolve it against the skill directory (parent of SKILL.md / dirname of the path) and use that absolute path in tool commands.\n\n<available_skills>\n  <skill>\n    <name>ai-infra</name>\n    <description>AI基础设施规划 - LLM部署/GPU集群/训练成本/推理性能估算</description>\n    <location>~/workspace/skills/ai-infra/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>api-tester</name>\n    <description>HTTP API testing and debugging</description>\n    <location>~/workspace/skills/api-tester/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>arxiv-tracker</name>\n    <description>arXiv论文追踪v2 - 搜索/每日精选/自动下载/相关性评分</description>\n    <location>~/workspace/skills/arxiv-tracker/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>auto-workflow</name>\n    <description>自动化工作流 - 定时任务编排和执行</description>\n    <location>~/workspace/skills/auto-workflow/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>calc-tools</name>\n    <description>服务器硬件速算工具，功耗/带宽/容量/机柜规划</description>\n    <location>~/workspace/skills/calc-tools/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>chat-archive</name>\n    <description>归档重要对话并支持检索历史记录</description>\n    <location>~/workspace/skills/chat-archive/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>daily-brief</name>\n    <description>生成每日简报，包含天气、科技新闻、HackerNews热帖</description>\n    <location>~/workspace/skills/daily-brief/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>data-analysis</name>\n    <description>CSV/JSON/Excel data analysis, statistics, visualization</description>\n    <location>~/workspace/skills/data-analysis/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>devops</name>\n    <description>Docker/server management, deployment, monitoring</description>\n    <location>~/workspace/skills/devops/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>diagram-gen</name>\n    <description>生成架构图、拓扑图、流程图（Mermaid语法）</description>\n    <location>~/workspace/skills/diagram-gen/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>dingtalk-push</name>\n    <description>钉钉机器人消息推送 - 向钉钉群发送文本或 Markdown 消息。使用此技能可以将文本或 Markdown 格式的消息发送到钉钉群聊。</description>\n    <location>~/workspace/skills/dingtalk-push/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>doc-writer</name>\n    <description>生成架构设计、选型报告、BOM清单等技术文档，支持多种模板</description>\n    <location>~/workspace/skills/doc-writer/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>douyin-video-insight</name>\n    <description>抖音视频下载、ASR转录、AI总结与章节分析</description>\n    <location>~/workspace/skills/douyin-video-insight/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>file-organizer</name>\n    <description>自动整理下载目录，按类型归档，清理临时文件</description>\n    <location>~/workspace/skills/file-organizer/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>full-search</name>\n    <description>全文检索，快速搜索所有本地文档、笔记、归档内容</description>\n    <location>~/workspace/skills/full-search/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>hw-benchmark</name>\n    <description>硬件性能基准查询 - GPU/CPU/AI加速卡性能数据与对比</description>\n    <location>~/workspace/skills/hw-benchmark/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>knowledge-base</name>\n    <description>向量语义知识库 - 中文优化 RAG，支持增量同步和自动监控</description>\n    <location>~/workspace/skills/knowledge-base/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>rag-test</name>\n    <description>测试 RAG 知识库挂载和文件可读性</description>\n    <location>~/workspace/skills/knowledge-base/rag-test-skill.md</location>\n  </skill>\n  <skill>\n    <name>project-manager</name>\n    <description>Git/GitHub project management</description>\n    <location>~/workspace/skills/project-manager/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>project-notes</name>\n    <description>按项目组织笔记、决策记录和待办事项</description>\n    <location>~/workspace/skills/project-notes/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>quick-status</name>\n    <description>一句话查看系统状态，包含容器、API、磁盘、用量</description>\n    <location>~/workspace/skills/quick-status/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>scheduler</name>\n    <description>定时任务管理，支持定时提醒、周期执行命令</description>\n    <location>~/workspace/skills/scheduler/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>situation-report</name>\n    <description>全球态势感知 - 新闻、市场、加密货币、经济数据实时报告</description>\n    <location>~/workspace/skills/situation-report/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>skill-hunter</name>\n    <description>在 GitHub 搜索并安装 OpenClaw Skills。</description>\n    <location>~/workspace/skills/skill-hunter/skill.md</location>\n  </skill>\n  <skill>\n    <name>spec-compare</name>\n    <description>硬件规格对比，生成对比表和差异分析</description>\n    <location>~/workspace/skills/spec-compare/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>web-summary</name>\n    <description>抓取网页内容并提取正文，供AI总结分析</description>\n    <location>~/workspace/skills/web-summary/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>wecom-bot</name>\n    <description>企业微信机器人 - 双向通信，支持接收消息和异步回复</description>\n    <location>~/workspace/skills/wecom-bot/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>clawhub</name>\n    <description>Use the ClawHub CLI to search, install, update, and publish agent skills from clawhub.com. Use when you need to fetch new skills on the fly, sync installed skills to latest or a specific version, or publish new/updated skill folders with the npm-installed clawhub CLI.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/clawhub/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>gh-issues</name>\n    <description>Fetch GitHub issues, spawn sub-agents to implement fixes and open PRs, then monitor and address PR review comments. Usage: /gh-issues [owner/repo] [--label bug] [--limit 5] [--milestone v1.0] [--assignee @me] [--fork user/repo] [--watch] [--interval 5] [--reviews-only] [--cron] [--dry-run] [--model glm-5] [--notify-channel -1002381931352]</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/gh-issues/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>github</name>\n    <description>GitHub operations via `gh` CLI: issues, PRs, CI runs, code review, API queries. Use when: (1) checking PR status or CI, (2) creating/commenting on issues, (3) listing/filtering PRs or issues, (4) viewing run logs. NOT for: complex web UI interactions requiring manual browser flows (use browser tooling when available), bulk operations across many repos (script with gh api), or when gh auth is not configured.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/github/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>healthcheck</name>\n    <description>Host security hardening and risk-tolerance configuration for OpenClaw deployments. Use when a user asks for security audits, firewall/SSH/update hardening, risk posture, exposure review, OpenClaw cron scheduling for periodic checks, or version status checks on a machine running OpenClaw (laptop, workstation, Pi, VPS).</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/healthcheck/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>openai-image-gen</name>\n    <description>Batch-generate images via OpenAI Images API. Random prompt sampler + `index.html` gallery.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/openai-image-gen/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>openai-whisper-api</name>\n    <description>Transcribe audio via OpenAI Audio Transcriptions API (Whisper).</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/openai-whisper-api/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>session-logs</name>\n    <description>Search and analyze your own session logs (older/parent conversations) using jq.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/session-logs/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>skill-creator</name>\n    <description>Create or update AgentSkills. Use when designing, structuring, or packaging skills with scripts, references, and assets.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/skill-creator/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>video-frames</name>\n    <description>Extract frames or short clips from videos using ffmpeg.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/video-frames/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>weather</name>\n    <description>Get current weather and forecasts via wttr.in or Open-Meteo. Use when: user asks about weather, temperature, or forecasts for any location. NOT for: historical weather data, severe weather alerts, or detailed meteorological analysis. No API key needed.</description>\n    <location>/usr/local/lib/node_modules/openclaw/skills/weather/SKILL.md</location>\n  </skill>\n</available_skills>",
+      "skills": [
+        {
+          "name": "ai-infra"
+        },
+        {
+          "name": "api-tester"
+        },
+        {
+          "name": "arxiv-tracker"
+        },
+        {
+          "name": "auto-workflow"
+        },
+        {
+          "name": "calc-tools"
+        },
+        {
+          "name": "chat-archive"
+        },
+        {
+          "name": "daily-brief"
+        },
+        {
+          "name": "data-analysis"
+        },
+        {
+          "name": "devops"
+        },
+        {
+          "name": "diagram-gen"
+        },
+        {
+          "name": "dingtalk-push"
+        },
+        {
+          "name": "doc-writer"
+        },
+        {
+          "name": "douyin-video-insight"
+        },
+        {
+          "name": "file-organizer"
+        },
+        {
+          "name": "full-search"
+        },
+        {
+          "name": "hw-benchmark"
+        },
+        {
+          "name": "knowledge-base"
+        },
+        {
+          "name": "rag-test"
+        },
+        {
+          "name": "project-manager"
+        },
+        {
+          "name": "project-notes"
+        },
+        {
+          "name": "quick-status"
+        },
+        {
+          "name": "scheduler"
+        },
+        {
+          "name": "situation-report"
+        },
+        {
+          "name": "skill-hunter"
+        },
+        {
+          "name": "spec-compare"
+        },
+        {
+          "name": "web-summary"
+        },
+        {
+          "name": "wecom-bot"
+        },
+        {
+          "name": "clawhub",
+          "requiredEnv": []
+        },
+        {
+          "name": "gh-issues",
+          "primaryEnv": "GH_TOKEN",
+          "requiredEnv": []
+        },
+        {
+          "name": "github",
+          "requiredEnv": []
+        },
+        {
+          "name": "healthcheck"
+        },
+        {
+          "name": "openai-image-gen",
+          "primaryEnv": "OPENAI_API_KEY",
+          "requiredEnv": [
+            "OPENAI_API_KEY"
+          ]
+        },
+        {
+          "name": "openai-whisper-api",
+          "primaryEnv": "OPENAI_API_KEY",
+          "requiredEnv": [
+            "OPENAI_API_KEY"
+          ]
+        },
+        {
+          "name": "session-logs",
+          "requiredEnv": []
+        },
+        {
+          "name": "skill-creator"
+        },
+        {
+          "name": "video-frames",
+          "requiredEnv": []
+        },
+        {
+          "name": "weather",
+          "requiredEnv": []
+        }
+      ],
+      "resolvedSkills": [
+        {
+          "name": "ai-infra",
+          "description": "AI基础设施规划 - LLM部署/GPU集群/训练成本/推理性能估算",
+          "filePath": "/root/workspace/skills/ai-infra/SKILL.md",
+          "baseDir": "/root/workspace/skills/ai-infra",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "api-tester",
+          "description": "HTTP API testing and debugging",
+          "filePath": "/root/workspace/skills/api-tester/SKILL.md",
+          "baseDir": "/root/workspace/skills/api-tester",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "arxiv-tracker",
+          "description": "arXiv论文追踪v2 - 搜索/每日精选/自动下载/相关性评分",
+          "filePath": "/root/workspace/skills/arxiv-tracker/SKILL.md",
+          "baseDir": "/root/workspace/skills/arxiv-tracker",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "auto-workflow",
+          "description": "自动化工作流 - 定时任务编排和执行",
+          "filePath": "/root/workspace/skills/auto-workflow/SKILL.md",
+          "baseDir": "/root/workspace/skills/auto-workflow",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "calc-tools",
+          "description": "服务器硬件速算工具，功耗/带宽/容量/机柜规划",
+          "filePath": "/root/workspace/skills/calc-tools/SKILL.md",
+          "baseDir": "/root/workspace/skills/calc-tools",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "chat-archive",
+          "description": "归档重要对话并支持检索历史记录",
+          "filePath": "/root/workspace/skills/chat-archive/SKILL.md",
+          "baseDir": "/root/workspace/skills/chat-archive",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "daily-brief",
+          "description": "生成每日简报，包含天气、科技新闻、HackerNews热帖",
+          "filePath": "/root/workspace/skills/daily-brief/SKILL.md",
+          "baseDir": "/root/workspace/skills/daily-brief",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "data-analysis",
+          "description": "CSV/JSON/Excel data analysis, statistics, visualization",
+          "filePath": "/root/workspace/skills/data-analysis/SKILL.md",
+          "baseDir": "/root/workspace/skills/data-analysis",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "devops",
+          "description": "Docker/server management, deployment, monitoring",
+          "filePath": "/root/workspace/skills/devops/SKILL.md",
+          "baseDir": "/root/workspace/skills/devops",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "diagram-gen",
+          "description": "生成架构图、拓扑图、流程图（Mermaid语法）",
+          "filePath": "/root/workspace/skills/diagram-gen/SKILL.md",
+          "baseDir": "/root/workspace/skills/diagram-gen",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "dingtalk-push",
+          "description": "钉钉机器人消息推送 - 向钉钉群发送文本或 Markdown 消息。使用此技能可以将文本或 Markdown 格式的消息发送到钉钉群聊。",
+          "filePath": "/root/workspace/skills/dingtalk-push/SKILL.md",
+          "baseDir": "/root/workspace/skills/dingtalk-push",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "doc-writer",
+          "description": "生成架构设计、选型报告、BOM清单等技术文档，支持多种模板",
+          "filePath": "/root/workspace/skills/doc-writer/SKILL.md",
+          "baseDir": "/root/workspace/skills/doc-writer",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "douyin-video-insight",
+          "description": "抖音视频下载、ASR转录、AI总结与章节分析",
+          "filePath": "/root/workspace/skills/douyin-video-insight/SKILL.md",
+          "baseDir": "/root/workspace/skills/douyin-video-insight",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "file-organizer",
+          "description": "自动整理下载目录，按类型归档，清理临时文件",
+          "filePath": "/root/workspace/skills/file-organizer/SKILL.md",
+          "baseDir": "/root/workspace/skills/file-organizer",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "full-search",
+          "description": "全文检索，快速搜索所有本地文档、笔记、归档内容",
+          "filePath": "/root/workspace/skills/full-search/SKILL.md",
+          "baseDir": "/root/workspace/skills/full-search",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "hw-benchmark",
+          "description": "硬件性能基准查询 - GPU/CPU/AI加速卡性能数据与对比",
+          "filePath": "/root/workspace/skills/hw-benchmark/SKILL.md",
+          "baseDir": "/root/workspace/skills/hw-benchmark",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "knowledge-base",
+          "description": "向量语义知识库 - 中文优化 RAG，支持增量同步和自动监控",
+          "filePath": "/root/workspace/skills/knowledge-base/SKILL.md",
+          "baseDir": "/root/workspace/skills/knowledge-base",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "rag-test",
+          "description": "测试 RAG 知识库挂载和文件可读性",
+          "filePath": "/root/workspace/skills/knowledge-base/rag-test-skill.md",
+          "baseDir": "/root/workspace/skills/knowledge-base",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "project-manager",
+          "description": "Git/GitHub project management",
+          "filePath": "/root/workspace/skills/project-manager/SKILL.md",
+          "baseDir": "/root/workspace/skills/project-manager",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "project-notes",
+          "description": "按项目组织笔记、决策记录和待办事项",
+          "filePath": "/root/workspace/skills/project-notes/SKILL.md",
+          "baseDir": "/root/workspace/skills/project-notes",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "quick-status",
+          "description": "一句话查看系统状态，包含容器、API、磁盘、用量",
+          "filePath": "/root/workspace/skills/quick-status/SKILL.md",
+          "baseDir": "/root/workspace/skills/quick-status",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "scheduler",
+          "description": "定时任务管理，支持定时提醒、周期执行命令",
+          "filePath": "/root/workspace/skills/scheduler/SKILL.md",
+          "baseDir": "/root/workspace/skills/scheduler",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "situation-report",
+          "description": "全球态势感知 - 新闻、市场、加密货币、经济数据实时报告",
+          "filePath": "/root/workspace/skills/situation-report/SKILL.md",
+          "baseDir": "/root/workspace/skills/situation-report",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "skill-hunter",
+          "description": "在 GitHub 搜索并安装 OpenClaw Skills。",
+          "filePath": "/root/workspace/skills/skill-hunter/skill.md",
+          "baseDir": "/root/workspace/skills/skill-hunter",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "spec-compare",
+          "description": "硬件规格对比，生成对比表和差异分析",
+          "filePath": "/root/workspace/skills/spec-compare/SKILL.md",
+          "baseDir": "/root/workspace/skills/spec-compare",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "web-summary",
+          "description": "抓取网页内容并提取正文，供AI总结分析",
+          "filePath": "/root/workspace/skills/web-summary/SKILL.md",
+          "baseDir": "/root/workspace/skills/web-summary",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "wecom-bot",
+          "description": "企业微信机器人 - 双向通信，支持接收消息和异步回复",
+          "filePath": "/root/workspace/skills/wecom-bot/SKILL.md",
+          "baseDir": "/root/workspace/skills/wecom-bot",
+          "source": "openclaw-workspace",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "clawhub",
+          "description": "Use the ClawHub CLI to search, install, update, and publish agent skills from clawhub.com. Use when you need to fetch new skills on the fly, sync installed skills to latest or a specific version, or publish new/updated skill folders with the npm-installed clawhub CLI.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/clawhub/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/clawhub",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "gh-issues",
+          "description": "Fetch GitHub issues, spawn sub-agents to implement fixes and open PRs, then monitor and address PR review comments. Usage: /gh-issues [owner/repo] [--label bug] [--limit 5] [--milestone v1.0] [--assignee @me] [--fork user/repo] [--watch] [--interval 5] [--reviews-only] [--cron] [--dry-run] [--model glm-5] [--notify-channel -1002381931352]",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/gh-issues/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/gh-issues",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "github",
+          "description": "GitHub operations via `gh` CLI: issues, PRs, CI runs, code review, API queries. Use when: (1) checking PR status or CI, (2) creating/commenting on issues, (3) listing/filtering PRs or issues, (4) viewing run logs. NOT for: complex web UI interactions requiring manual browser flows (use browser tooling when available), bulk operations across many repos (script with gh api), or when gh auth is not configured.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/github/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/github",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "healthcheck",
+          "description": "Host security hardening and risk-tolerance configuration for OpenClaw deployments. Use when a user asks for security audits, firewall/SSH/update hardening, risk posture, exposure review, OpenClaw cron scheduling for periodic checks, or version status checks on a machine running OpenClaw (laptop, workstation, Pi, VPS).",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/healthcheck/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/healthcheck",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "openai-image-gen",
+          "description": "Batch-generate images via OpenAI Images API. Random prompt sampler + `index.html` gallery.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/openai-image-gen/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/openai-image-gen",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "openai-whisper-api",
+          "description": "Transcribe audio via OpenAI Audio Transcriptions API (Whisper).",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/openai-whisper-api/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/openai-whisper-api",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "session-logs",
+          "description": "Search and analyze your own session logs (older/parent conversations) using jq.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/session-logs/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/session-logs",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "skill-creator",
+          "description": "Create or update AgentSkills. Use when designing, structuring, or packaging skills with scripts, references, and assets.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/skill-creator/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/skill-creator",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "video-frames",
+          "description": "Extract frames or short clips from videos using ffmpeg.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/video-frames/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/video-frames",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        },
+        {
+          "name": "weather",
+          "description": "Get current weather and forecasts via wttr.in or Open-Meteo. Use when: user asks about weather, temperature, or forecasts for any location. NOT for: historical weather data, severe weather alerts, or detailed meteorological analysis. No API key needed.",
+          "filePath": "/usr/local/lib/node_modules/openclaw/skills/weather/SKILL.md",
+          "baseDir": "/usr/local/lib/node_modules/openclaw/skills/weather",
+          "source": "openclaw-bundled",
+          "disableModelInvocation": false
+        }
+      ],
+      "version": 0
+    },
+    "deliveryContext": {
+      "channel": "whatsapp"
+    },
+    "lastChannel": "whatsapp",
+    "channel": "whatsapp",
+    "sessionFile": "/root/.openclaw/agents/developer/sessions/v2-dev-1772031551.jsonl",
+    "modelProvider": "bailian",
+    "model": "MiniMax-M2.5",
+    "contextTokens": 1000000,
+    "abortedLastRun": false,
+    "inputTokens": 29487,
+    "outputTokens": 710,
+    "totalTokens": 15325,
+    "totalTokensFresh": true,
+    "cacheRead": 798,
+    "cacheWrite": 0
+  }
+}
