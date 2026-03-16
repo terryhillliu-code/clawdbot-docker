@@ -147,7 +147,7 @@
           "enabled": false
         },
         "session-memory": {
-          "enabled": false
+          "enabled": true
         }
       }
     }
