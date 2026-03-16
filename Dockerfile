@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && printf "[global]\nbreak-system-packages = true\n" > /etc/pip.conf \
     && pip3 install --no-cache-dir numpy pandas matplotlib openpyxl \
-    && npm install -g openclaw@2026.2.21 clawhub typescript ts-node \
+    && npm install -g openclaw@2026.3.13 clawhub typescript ts-node \
     && npm cache clean --force \
     && curl -fsSL https://bun.sh/install | bash
 

@@ -2,161 +2,53 @@
   "providers": {
     "openai": {
       "baseUrl": "http://host.docker.internal:8045/v1",
-      "apiKey": "sk-1061dd59a906409693a1b913fdb0b966",
+      "apiKey": "OPENAI_API_KEY",
       "api": "openai-completions",
       "models": [
         {
           "id": "claude-opus-4-6",
           "name": "Opus 4.6",
-          "contextWindow": 200000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 200000
         },
         {
           "id": "claude-opus-4-5-thinking",
           "name": "Opus 4.5 Thinking",
-          "contextWindow": 200000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 200000
         },
         {
           "id": "claude-sonnet-4-5-thinking",
           "name": "Sonnet 4.5 Thinking",
-          "contextWindow": 200000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 200000
         },
         {
           "id": "claude-haiku-4",
           "name": "Haiku 4 (Fast)",
-          "contextWindow": 200000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 200000
         },
         {
           "id": "gemini-3-pro",
           "name": "Gemini 3 Pro",
-          "contextWindow": 1000000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 1000000
         },
         {
           "id": "gemini-3-pro-image",
           "name": "Gemini 3 Pro Image",
-          "contextWindow": 1000000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 1000000
         },
         {
           "id": "gemini-3-flash",
           "name": "Gemini 3 Flash (Fast)",
-          "contextWindow": 1000000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 1000000
         },
         {
           "id": "gpt-4o",
           "name": "GPT-4o",
-          "contextWindow": 128000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 128000
         },
         {
           "id": "gpt-4o-mini",
           "name": "GPT-4o Mini",
-          "contextWindow": 128000,
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "contextWindow": 128000
         },
         {
           "id": "claude-opus-4-6-thinking",
@@ -172,8 +64,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 200000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "claude-opus-4-6-20260201",
@@ -189,8 +80,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 200000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "claude-haiku-4-5-20251001",
@@ -206,8 +96,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 200000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "gemini-3-pro-high",
@@ -223,8 +112,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "gemini-2.5-flash",
@@ -240,8 +128,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "gemini-2.5-flash-thinking",
@@ -257,8 +144,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "gpt-4-turbo",
@@ -274,8 +160,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 128000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         }
       ]
     },
@@ -302,8 +187,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "qwen-plus",
@@ -319,8 +203,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "qwen-max",
@@ -336,8 +219,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "qwen-turbo",
@@ -353,8 +235,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "qwen-long",
@@ -370,8 +251,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 1000000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "qwen2.5-72b-instruct",
@@ -387,8 +267,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "kimi-k2.5",
@@ -404,8 +283,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         },
         {
           "id": "qwen3-coder-plus",
@@ -421,8 +299,7 @@
             "cacheWrite": 0
           },
           "contextWindow": 131072,
-          "maxTokens": 8192,
-          "api": "openai-completions"
+          "maxTokens": 8192
         }
       ]
     },

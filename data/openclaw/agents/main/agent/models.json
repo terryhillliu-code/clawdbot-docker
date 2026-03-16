@@ -2,7 +2,7 @@
   "providers": {
     "openai": {
       "baseUrl": "http://host.docker.internal:8045/v1",
-      "apiKey": "sk-1061dd59a906409693a1b913fdb0b966",
+      "apiKey": "OPENAI_API_KEY",
       "api": "openai-completions",
       "models": [
         {
@@ -291,6 +291,7 @@
         {
           "id": "qwen3.5-plus",
           "name": "Qwen 3.5 Plus",
+          "contextWindow": 131072,
           "reasoning": false,
           "input": [
             "text"
@@ -301,13 +302,13 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
           "id": "qwen-plus",
           "name": "Qwen Plus",
+          "contextWindow": 131072,
           "reasoning": false,
           "input": [
             "text"
@@ -318,13 +319,13 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
           "id": "qwen-max",
           "name": "Qwen Max",
+          "contextWindow": 131072,
           "reasoning": false,
           "input": [
             "text"
@@ -335,13 +336,13 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
           "id": "qwen-turbo",
           "name": "Qwen Turbo (快速)",
+          "contextWindow": 131072,
           "reasoning": false,
           "input": [
             "text"
@@ -352,30 +353,13 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
           "id": "qwen-long",
           "name": "Qwen Long (超长)",
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
           "contextWindow": 1000000,
-          "maxTokens": 8192,
-          "api": "openai-completions"
-        },
-        {
-          "id": "qwen2.5-72b-instruct",
-          "name": "Qwen 2.5 72B",
           "reasoning": false,
           "input": [
             "text"
@@ -386,13 +370,13 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
           "id": "kimi-k2.5",
           "name": "Kimi K2.5 (超长上下文)",
+          "contextWindow": 131072,
           "reasoning": false,
           "input": [
             "text"
@@ -403,13 +387,13 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
           "id": "qwen3-coder-plus",
           "name": "Qwen3 Coder Plus (代码)",
+          "contextWindow": 131072,
           "reasoning": false,
           "input": [
             "text"
@@ -420,7 +404,6 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 131072,
           "maxTokens": 8192,
           "api": "openai-completions"
         }
@@ -433,94 +416,26 @@
       "models": [
         {
           "id": "qwen3.5-plus",
-          "name": "Qwen 3.5 Plus（通用强）",
-          "reasoning": false,
+          "name": "Qwen 3.5 Plus (百炼)",
           "input": [
             "text",
             "image"
           ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
           "contextWindow": 1000000,
-          "maxTokens": 65536,
-          "api": "openai-completions"
-        },
-        {
-          "id": "qwen3-coder-plus",
-          "name": "Qwen 3 Coder Plus（编程专用）",
           "reasoning": false,
-          "input": [
-            "text"
-          ],
           "cost": {
             "input": 0,
             "output": 0,
             "cacheRead": 0,
             "cacheWrite": 0
           },
-          "contextWindow": 1000000,
-          "maxTokens": 65536,
-          "api": "openai-completions"
-        },
-        {
-          "id": "qwen3-max-2026-01-23",
-          "name": "Qwen 3 Max（最强）",
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "contextWindow": 262144,
-          "maxTokens": 65536,
-          "api": "openai-completions"
-        },
-        {
-          "id": "kimi-k2.5",
-          "name": "Kimi K2.5（超长上下文）",
-          "reasoning": false,
-          "input": [
-            "text",
-            "image"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "contextWindow": 262144,
-          "maxTokens": 32768,
-          "api": "openai-completions"
-        },
-        {
-          "id": "glm-5",
-          "name": "GLM-5",
-          "reasoning": false,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "contextWindow": 128000,
           "maxTokens": 8192,
           "api": "openai-completions"
         },
         {
-          "id": "MiniMax-M2.5",
-          "name": "MiniMax M2.5",
+          "id": "qwen3-coder-plus",
+          "name": "Qwen3 Coder Plus (百炼)",
+          "contextWindow": 1000000,
           "reasoning": false,
           "input": [
             "text"
@@ -531,8 +446,76 @@
             "cacheRead": 0,
             "cacheWrite": 0
           },
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "qwen3-max",
+          "name": "Qwen 3 Max (百炼)",
+          "contextWindow": 262144,
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "kimi-k2.5",
+          "name": "Kimi K2.5 (百炼)",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 262144,
+          "reasoning": false,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "glm-5",
+          "name": "GLM-5 (百炼)",
+          "contextWindow": 128000,
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "maxTokens": 8192,
+          "api": "openai-completions"
+        },
+        {
+          "id": "minimax-m2.5",
+          "name": "MiniMax M2.5 (百炼)",
           "contextWindow": 1000000,
-          "maxTokens": 16384,
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "maxTokens": 8192,
           "api": "openai-completions"
         }
       ]
